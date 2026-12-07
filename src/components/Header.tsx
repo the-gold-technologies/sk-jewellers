@@ -383,12 +383,12 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
                 About Us
               </Link>
 
-              <a
-                href="#contact-footer"
+              <Link
+                href="/contact"
                 className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0"
               >
                 Contact Us
-              </a>
+              </Link>
             </nav>
 
             {/* Utility Actions Cluster: Search, Mobile Toggle */}
@@ -704,13 +704,13 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
               >
                 About Us &amp; Craftsmanship
               </Link>
-              <a
-                href="#contact-footer"
+              <Link
+                href="/contact"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block text-stone-700 hover:text-[#9A1E2E]"
               >
                 Store Locator &amp; Contact
-              </a>
+              </Link>
             </div>
 
             <div className="pt-3 border-t border-stone-100">

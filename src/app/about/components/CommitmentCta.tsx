@@ -1,87 +1,87 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Eyebrow, JAALI_PATTERN_DARK } from "./AboutShared";
 
 export function CommitmentCta() {
   return (
-    <section className="py-20 sm:py-28 bg-white">
-      <div className="max-w-6xl mx-auto px-6 sm:px-12">
-        <div className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#FBF6EC_0%,#F5EBDA_55%,#EFE0C4_100%)] border border-[#C59B27]/25 shadow-[0_30px_80px_-40px_rgba(158,117,24,0.45)]">
-          {/* Inset gold frame */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-3 sm:inset-4 rounded-[1.6rem] border border-[#C59B27]/30"
-          />
-          {/* Faint jaali in the corner */}
-          <div
-            aria-hidden
-            className="absolute -top-10 -right-10 w-80 h-80 opacity-[0.14] [mask-image:radial-gradient(circle_at_top_right,black,transparent_70%)]"
-            style={{
-              backgroundImage: `url("${JAALI_PATTERN_DARK}")`,
-              backgroundSize: "48px 48px",
-            }}
-          />
+    <section
+      aria-labelledby="commitment-heading"
+      className="relative isolate w-full overflow-hidden"
+    >
+      {/* ── Background: full-bleed jewellery photo ── */}
+      <Image
+        src="/images/about-trust-craft.jpg"
+        alt=""
+        aria-hidden
+        fill
+        sizes="100vw"
+        className="-z-20 object-cover object-center scale-105"
+      />
 
-          <div className="relative grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 items-center p-8 sm:p-12 lg:p-16">
-            <div className="md:col-span-5">
-              <div className="relative mx-auto max-w-[300px]">
-                <div className="absolute inset-0 -translate-x-3 translate-y-3 rounded-t-full rounded-b-2xl border border-[#C59B27]/50" />
-                <div className="relative aspect-[4/5] rounded-t-full rounded-b-2xl overflow-hidden border-4 border-white shadow-xl">
-                  <Image
-                    src="/images/pendant-gift.jpg"
-                    alt="Fine jewellery presented in a gift box"
-                    fill
-                    sizes="(max-width: 768px) 80vw, 300px"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-            </div>
+      {/* Plum wash + vignette: jewellery stays visible at the edges, text stays readable in the centre */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[#2A1630]/65" />
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_70%_at_50%_50%,rgba(26,13,31,0.35)_0%,rgba(26,13,31,0)_60%,rgba(26,13,31,0.6)_100%)]"
+      />
+      {/* Soft gold hairlines top & bottom to separate from neighbouring sections */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-[#D9BE85]/50 to-transparent"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-[#D9BE85]/50 to-transparent"
+      />
 
-            <div className="md:col-span-7 text-center md:text-left">
-              <div className="flex justify-center md:justify-start">
-                <Eyebrow>Our Commitment</Eyebrow>
-              </div>
-              <h2 className="mt-5 font-serif text-3xl sm:text-4xl lg:text-[44px] font-normal text-[#1C1814] leading-[1.12] tracking-tight">
-                More Than Jewellery.
-                <br />
-                <span className="italic text-[#9E7518]">
-                  A Relationship Built on Trust.
-                </span>
-              </h2>
-              <div className="mt-6 space-y-4 text-stone-600 text-base leading-relaxed font-light max-w-xl mx-auto md:mx-0">
-                <p>
-                  For us, jewellery is deeply personal. It celebrates
-                  milestones, expresses individuality and becomes part of
-                  memories that last.
-                </p>
-                <p>
-                  At SK Jewellers, we look forward to making every experience as
-                  special as the pieces you take home.
-                </p>
-              </div>
-              <p className="mt-6 font-serif italic text-lg text-[#1C1814]">
-                Discover our collections. Experience the SK Jewellers
-                difference.
-              </p>
-              <div className="mt-8 flex flex-wrap justify-center md:justify-start gap-3">
-                <Link
-                  href="/#product-explorer"
-                  className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#9A1E2E] hover:bg-[#7F1825] text-white text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase shadow-md hover:shadow-lg transition-all"
-                >
-                  <span>Explore Collections</span>
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-                <a
-                  href="#contact-footer"
-                  className="inline-flex items-center px-7 py-3.5 rounded-full border border-[#9E7518]/50 hover:border-[#9E7518] hover:bg-white/70 text-[#1C1814] text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase transition-all"
-                >
-                  Visit Our Store
-                </a>
-              </div>
-            </div>
-          </div>
+      {/* ── Content ── */}
+      <div className="mx-auto flex min-h-[520px] sm:min-h-[600px] lg:min-h-[680px] max-w-4xl flex-col items-center justify-center px-6 sm:px-10 py-20 sm:py-24 lg:py-28 text-center">
+        <span
+          aria-hidden
+          className="font-serif text-5xl sm:text-6xl leading-none text-[#D9BE85] h-8 sm:h-10"
+        >
+          &ldquo;
+        </span>
+
+        <h2
+          id="commitment-heading"
+          className="mt-6 font-serif font-normal text-[34px] sm:text-5xl lg:text-6xl leading-[1.15] tracking-tight text-[#FAF5EE] text-balance"
+        >
+          More than jewellery,{" "}
+          <span className="italic text-[#D9BE85]">
+            a relationship built on trust.
+          </span>
+        </h2>
+
+        <p className="mt-6 text-[10px] sm:text-[11px] uppercase tracking-[0.35em] text-[#D9BE85]/80">
+          Our Commitment · SK Jewellers
+        </p>
+
+        <div aria-hidden className="mt-8 flex items-center gap-3">
+          <span className="h-px w-12 bg-[#D9BE85]/40" />
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#D9BE85]/80" />
+          <span className="h-px w-12 bg-[#D9BE85]/40" />
+        </div>
+
+        <p className="mt-8 max-w-xl text-[15px] sm:text-base font-light leading-relaxed text-[#EFE3F0]/85 text-pretty">
+          For us, jewellery is deeply personal. It celebrates milestones,
+          expresses individuality and becomes part of memories that last.
+        </p>
+
+        <div className="mt-10 flex w-full max-w-xs flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:justify-center">
+          <Link
+            href="/#product-explorer"
+            className="group inline-flex items-center justify-center gap-2.5 bg-[#9A1E2E] px-8 py-4 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-white shadow-md transition-all hover:bg-[#7F1825] hover:shadow-lg"
+          >
+            <span>Explore Collections</span>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+          <a
+            href="#contact-footer"
+            className="inline-flex items-center justify-center border border-[#D9BE85]/60 px-8 py-4 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#FAF5EE] backdrop-blur-[2px] transition-all hover:border-[#D9BE85] hover:bg-white/10"
+          >
+            Visit Our Store
+          </a>
         </div>
       </div>
     </section>

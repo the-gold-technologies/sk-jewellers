@@ -176,12 +176,12 @@ export const Footer: React.FC<FooterProps> = () => {
                 </Link>
               </li>
               <li>
-                <a
-                  href="#contact-footer"
+                <Link
+                  href="/contact"
                   className="hover:text-[#F3C853] transition-colors"
                 >
                   Contact
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

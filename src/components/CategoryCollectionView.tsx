@@ -39,14 +39,14 @@ export const CategoryCollectionView: React.FC<CategoryCollectionViewProps> = ({
                 href="https://wa.me/919876500000"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-7 py-3 bg-[#9A1E2E] hover:bg-[#801420] text-white text-xs font-semibold tracking-[0.18em] uppercase rounded-full transition-colors shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-2 px-7 py-3 bg-[#9A1E2E] hover:bg-[#7F1825] text-white text-xs font-semibold tracking-[0.18em] uppercase transition-colors shadow-xs cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>Enquire on WhatsApp</span>
               </a>
               <Link
                 href="/#product-explorer"
-                className="inline-flex items-center gap-2 px-7 py-3 bg-[#7D806C] hover:bg-[#6B6E5A] text-white text-xs font-medium tracking-[0.18em] uppercase rounded-full transition-colors shadow-xs"
+                className="inline-flex items-center gap-2 px-7 py-3 border border-[#9E7518]/50 hover:border-[#9E7518] text-[#1C1814] text-xs font-semibold tracking-[0.18em] uppercase transition-colors"
               >
                 <span>Explore All Collections</span>
                 <ArrowRight className="w-3.5 h-3.5" />

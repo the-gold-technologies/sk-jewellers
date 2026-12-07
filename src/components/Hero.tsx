@@ -261,10 +261,8 @@ export const Hero: React.FC<HeroProps> = ({
                       type="button"
                       tabIndex={isActive ? 0 : -1}
                       onClick={() => handleBannerClick(banner)}
-                      className={`group inline-flex items-center gap-2.5 pl-6 pr-5 py-3 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] shadow-[0_10px_24px_-12px_rgba(28,24,20,0.6)] hover:shadow-[0_14px_28px_-12px_rgba(28,24,20,0.7)] transition-all cursor-pointer ${
-                        isDark
-                          ? "bg-[#C59B27] hover:bg-[#D4AB3A] text-[#28050B]"
-                          : "bg-[#1C1814] hover:bg-[#9E7518] text-white"
+                      className={`group inline-flex items-center gap-2.5 pl-6 pr-5 py-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] bg-[#9A1E2E] hover:bg-[#7F1825] text-white shadow-[0_10px_24px_-12px_rgba(28,24,20,0.6)] hover:shadow-[0_14px_28px_-12px_rgba(28,24,20,0.7)] transition-all cursor-pointer ${
+                        isDark ? "border border-[#D9BE85]/40" : ""
                       }`}
                     >
                       <span>{banner.cta}</span>
