@@ -1,29 +1,31 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Header } from '@/components/Header';
-import { Hero } from '@/components/Hero';
-import { CategoryShowcase } from '@/components/CategoryShowcase';
-import { ProductExplorer } from '@/components/ProductExplorer';
-import { HeritageCraftsmanship } from '@/components/HeritageCraftsmanship';
-import { Testimonials } from '@/components/Testimonials';
-import { SpecialMoments } from '@/components/SpecialMoments';
-import { Newsletter } from '@/components/Newsletter';
-import { InstagramCommunity } from '@/components/InstagramCommunity';
-import { Footer } from '@/components/Footer';
-import { QuickViewModal } from '@/components/QuickViewModal';
-import { Product } from '@/data/jewelleryData';
+import React, { useState } from "react";
+import { Header } from "@/components/Header";
+import { Hero } from "@/components/Hero";
+import { CategoryShowcase } from "@/components/CategoryShowcase";
+import { ProductExplorer } from "@/components/ProductExplorer";
+import { HeritageCraftsmanship } from "@/components/HeritageCraftsmanship";
+import { Testimonials } from "@/components/Testimonials";
+import { SpecialMoments } from "@/components/SpecialMoments";
+import { Newsletter } from "@/components/Newsletter";
+import { InstagramCommunity } from "@/components/InstagramCommunity";
+import { Footer } from "@/components/Footer";
+import { QuickViewModal } from "@/components/QuickViewModal";
+import { Product } from "@/data/jewelleryData";
 
 export default function Home() {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [selectedSubProduct, setSelectedSubProduct] = useState<string>('All');
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
-  const currency: 'INR' | 'USD' = 'INR';
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedSubProduct, setSelectedSubProduct] = useState<string>("All");
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(
+    null,
+  );
+  const currency: "INR" | "USD" = "INR";
 
   const scrollToExplorer = () => {
-    const el = document.getElementById('product-explorer');
+    const el = document.getElementById("product-explorer");
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -32,7 +34,7 @@ export default function Home() {
     if (subProduct) {
       setSelectedSubProduct(subProduct);
     } else {
-      setSelectedSubProduct('All');
+      setSelectedSubProduct("All");
     }
     scrollToExplorer();
   };
@@ -44,9 +46,7 @@ export default function Home() {
   return (
     <main className="min-h-screen w-full bg-[#FAF5EE] text-[#1C1917] selection:bg-[#C59B27]/20 selection:text-[#8C6411]">
       {/* 1. Header with announcement bar, live rates & mega-menu */}
-      <Header
-        onSelectCategory={handleSelectCategory}
-      />
+      <Header onSelectCategory={handleSelectCategory} />
 
       {/* 2. Luxury Hero Section (Exact Luxora Reference) */}
       <Hero
@@ -88,7 +88,6 @@ export default function Home() {
         onClose={() => setQuickViewProduct(null)}
         currency={currency}
       />
-
     </main>
   );
 }

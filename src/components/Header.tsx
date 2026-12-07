@@ -1,95 +1,104 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import Image from 'next/image';
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
+import { Search, Menu, X, ChevronDown, ArrowRight, MapPin } from "lucide-react";
 import {
-  Search,
-  Menu,
-  X,
-  ChevronDown,
-  Sparkles,
-  ArrowRight,
-  Phone,
-  MapPin,
-  Flame,
-} from 'lucide-react';
-import { CATEGORIES_DATA, SUB_PRODUCTS_LIST, PRODUCTS_DATA } from '@/data/jewelleryData';
+  CATEGORIES_DATA,
+  SUB_PRODUCTS_LIST,
+  PRODUCTS_DATA,
+} from "@/data/jewelleryData";
 
 const MEGA_COLLECTIONS = [
-  { id: 'All', label: 'All Collections' },
-  { id: 'Gold', label: 'Gold Jewellery (22K / 916)' },
-  { id: 'Silver', label: 'Sterling Silver (925)' },
-  { id: 'Electroplated', label: 'Electroplated Luxury' },
-  { id: 'Utensils', label: 'Sacred Silver Utensils' },
-  { id: 'Idols', label: 'Divine Temple Idols' },
+  { id: "All", slug: "", label: "All Collections" },
+  { id: "Gold", slug: "gold", label: "Gold Jewellery (22K / 916)" },
+  { id: "Silver", slug: "silver", label: "Sterling Silver (925)" },
+  { id: "Electroplated", slug: "electroplated", label: "Electroplated Luxury" },
+  { id: "Utensils", slug: "utensils", label: "Sacred Silver Utensils" },
+  { id: "Idols", slug: "divine-idols", label: "Divine Temple Idols" },
+  { id: "StudexPiercing", slug: "studex-piercing", label: "Studex® Piercing" },
+  { id: "Gemstones", slug: "gemstones", label: "Gemstones" },
+  {
+    id: "HealingCrystals",
+    slug: "healing-crystals",
+    label: "Healing Crystals",
+  },
+  {
+    id: "Bullion",
+    slug: "gold-silver-bullion",
+    label: "Gold & Silver Bullion",
+  },
 ];
 
 const SIGNATURE_COLLECTIONS = [
   {
-    id: 'muhurat-bridal',
-    title: 'Muhurat Bridal',
-    category: 'Gold',
-    subProduct: 'Necklaces',
-    image: '/images/gold-choker.jpg',
+    id: "muhurat-bridal",
+    title: "Muhurat Bridal",
+    category: "Gold",
+    subProduct: "Necklaces",
+    image: "/images/gold-choker.jpg",
   },
   {
-    id: 'devam-temple',
-    title: 'Devam Temple Silver',
-    category: 'Idols',
-    subProduct: 'Idols',
-    image: '/images/silver-ganesha.jpg',
+    id: "devam-temple",
+    title: "Devam Temple Silver",
+    category: "Idols",
+    subProduct: "Idols",
+    image: "/images/silver-ganesha.jpg",
   },
   {
-    id: 'aura-solitaire',
-    title: 'Aura Diamond Solitaire',
-    category: 'Gold',
-    subProduct: 'Ring',
-    image: '/images/rings-stack.jpg',
+    id: "aura-solitaire",
+    title: "Aura Diamond Solitaire",
+    category: "Gold",
+    subProduct: "Ring",
+    image: "/images/rings-stack.jpg",
   },
   {
-    id: 'tarangini-payal',
-    title: 'Tarangini Royal Payal',
-    category: 'Gold',
-    subProduct: 'Anklet',
-    image: '/images/gold-payal.jpg',
+    id: "tarangini-payal",
+    title: "Tarangini Royal Payal",
+    category: "Gold",
+    subProduct: "Anklet",
+    image: "/images/gold-payal.jpg",
   },
   {
-    id: 'rajwada-kada',
-    title: 'Rajwada Antique Kadas',
-    category: 'Gold',
-    subProduct: 'Bangles',
-    image: '/images/gold-kada.jpg',
+    id: "rajwada-kada",
+    title: "Rajwada Antique Kadas",
+    category: "Gold",
+    subProduct: "Bangles",
+    image: "/images/gold-kada.jpg",
   },
   {
-    id: 'amara-pendants',
-    title: 'Amara Fine Silver',
-    category: 'Silver',
-    subProduct: 'Necklaces',
-    image: '/images/heart-pendant.jpg',
+    id: "amara-pendants",
+    title: "Amara Fine Silver",
+    category: "Silver",
+    subProduct: "Necklaces",
+    image: "/images/heart-pendant.jpg",
   },
 ];
 
 interface HeaderProps {
-  onSelectCategory: (category: string, subProduct?: string) => void;
+  onSelectCategory?: (category: string, subProduct?: string) => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
-  onSelectCategory,
-}) => {
+export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
+  const router = useRouter();
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
   const [collectionsDropdownOpen, setCollectionsDropdownOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
-  const [hoveredCategory, setHoveredCategory] = useState<string>('Gold');
-  const [hoveredSubProduct, setHoveredSubProduct] = useState<string>('Anklet');
+  const [hoveredCategory, setHoveredCategory] = useState<string>("Gold");
+  const [hoveredSubProduct, setHoveredSubProduct] = useState<string>("Anklet");
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const collectionsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleOpenShopMenu = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    if (collectionsTimeoutRef.current) clearTimeout(collectionsTimeoutRef.current);
+    if (collectionsTimeoutRef.current)
+      clearTimeout(collectionsTimeoutRef.current);
     setCollectionsDropdownOpen(false);
     setShopDropdownOpen(true);
   };
@@ -101,7 +110,8 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const handleOpenCollectionsMenu = () => {
-    if (collectionsTimeoutRef.current) clearTimeout(collectionsTimeoutRef.current);
+    if (collectionsTimeoutRef.current)
+      clearTimeout(collectionsTimeoutRef.current);
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     setShopDropdownOpen(false);
     setCollectionsDropdownOpen(true);
@@ -118,42 +128,65 @@ export const Header: React.FC<HeaderProps> = ({
       setIsScrolled(window.scrollY > 20);
     };
     handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const handleCategorySelect = (catId: string, subProduct?: string) => {
-    onSelectCategory(catId, subProduct);
     setShopDropdownOpen(false);
     setCollectionsDropdownOpen(false);
     setMobileMenuOpen(false);
-    const el = document.getElementById('product-explorer');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+
+    if (catId !== "All" && (!subProduct || subProduct === "All")) {
+      const matched = CATEGORIES_DATA.find((c) => c.id === catId);
+      if (matched) {
+        router.push(`/${matched.slug}`);
+        return;
+      }
+    }
+
+    if (onSelectCategory && pathname === "/") {
+      onSelectCategory(catId, subProduct);
+      const el = document.getElementById("product-explorer");
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    } else {
+      router.push("/#product-explorer");
+    }
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      const el = document.getElementById('product-explorer');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
       setSearchOpen(false);
+      if (pathname === "/") {
+        const el = document.getElementById("product-explorer");
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      } else {
+        router.push("/#product-explorer");
+      }
     }
   };
 
   // Preview spotlight product for dropdown
   const previewProduct = useMemo(() => {
-    if (hoveredSubProduct && hoveredSubProduct !== 'All') {
-      if (hoveredCategory && hoveredCategory !== 'All') {
+    if (hoveredSubProduct && hoveredSubProduct !== "All") {
+      if (hoveredCategory && hoveredCategory !== "All") {
         const exact = PRODUCTS_DATA.find(
-          (p) => p.category === hoveredCategory && p.subProduct === hoveredSubProduct
+          (p) =>
+            p.category === hoveredCategory &&
+            p.subProduct === hoveredSubProduct,
         );
         if (exact) return exact;
       }
-      const subMatch = PRODUCTS_DATA.find((p) => p.subProduct === hoveredSubProduct);
+      const subMatch = PRODUCTS_DATA.find(
+        (p) => p.subProduct === hoveredSubProduct,
+      );
       if (subMatch) return subMatch;
     }
-    if (hoveredCategory && hoveredCategory !== 'All') {
-      const catMatch = PRODUCTS_DATA.find((p) => p.category === hoveredCategory);
+    if (hoveredCategory && hoveredCategory !== "All") {
+      const catMatch = PRODUCTS_DATA.find(
+        (p) => p.category === hoveredCategory,
+      );
       if (catMatch) return catMatch;
     }
     return PRODUCTS_DATA[0];
@@ -176,7 +209,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Right: Store Locator, Contact & Red Circular Social Media Icons */}
           <div className="flex items-center gap-3">
             <a
-              href="#contact-section"
+              href="#contact-footer"
               className="hover:text-[#9A1E2E] transition-colors uppercase tracking-wider flex items-center gap-1"
             >
               <MapPin className="w-3 h-3 text-[#9A1E2E]" />
@@ -249,7 +282,7 @@ export const Header: React.FC<HeaderProps> = ({
               href="#categories"
               onClick={(e) => {
                 e.preventDefault();
-                handleCategorySelect('All');
+                handleCategorySelect("All");
               }}
               className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0"
             >
@@ -264,15 +297,15 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <button
                 type="button"
-                onClick={() => handleCategorySelect('All')}
+                onClick={() => handleCategorySelect("All")}
                 className={`flex items-center gap-1.5 transition-colors py-2 cursor-pointer font-bold uppercase tracking-[0.14em] shrink-0 ${
-                  shopDropdownOpen ? 'text-[#9A1E2E]' : 'hover:text-[#9A1E2E]'
+                  shopDropdownOpen ? "text-[#9A1E2E]" : "hover:text-[#9A1E2E]"
                 }`}
               >
                 <span>All Jewellery</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${
-                    shopDropdownOpen ? 'rotate-180 text-[#9A1E2E]' : ''
+                    shopDropdownOpen ? "rotate-180 text-[#9A1E2E]" : ""
                   }`}
                 />
               </button>
@@ -287,18 +320,24 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  const el = document.getElementById('categories');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  if (pathname === "/") {
+                    const el = document.getElementById("categories");
+                    if (el) el.scrollIntoView({ behavior: "smooth" });
+                  } else {
+                    router.push("/#categories");
+                  }
                   setCollectionsDropdownOpen(false);
                 }}
                 className={`flex items-center gap-1.5 transition-colors py-2 cursor-pointer font-bold uppercase tracking-[0.14em] shrink-0 ${
-                  collectionsDropdownOpen ? 'text-[#9A1E2E]' : 'hover:text-[#9A1E2E]'
+                  collectionsDropdownOpen
+                    ? "text-[#9A1E2E]"
+                    : "hover:text-[#9A1E2E]"
                 }`}
               >
                 <span>Collections</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${
-                    collectionsDropdownOpen ? 'rotate-180 text-[#9A1E2E]' : ''
+                    collectionsDropdownOpen ? "rotate-180 text-[#9A1E2E]" : ""
                   }`}
                 />
               </button>
@@ -307,8 +346,8 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* CENTER BRAND LOGO (2 cols in 12-col grid, dedicated space) */}
           <div className="col-span-2 hidden lg:flex justify-center">
-            <a
-              href="#hero"
+            <Link
+              href="/"
               className="flex flex-col items-center justify-center text-center group py-0.5"
             >
               {/* Brand Title: SK in Prestigious Red Serif Typography */}
@@ -319,34 +358,33 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="text-[9.5px] uppercase tracking-[0.38em] text-[#8C6411] font-bold mt-1.5 leading-none">
                 JEWELLERS
               </span>
-            </a>
+            </Link>
           </div>
 
           {/* MOBILE LOGO (Shown only on < lg) */}
           <div className="lg:hidden flex items-center">
-            <a href="#hero" className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-2">
               <span className="font-serif text-2xl font-extrabold tracking-[0.2em] text-[#9A1E2E]">
                 SK
               </span>
               <span className="text-[9px] uppercase tracking-[0.25em] text-[#8C6411] font-bold">
                 JEWELLERS
               </span>
-            </a>
+            </Link>
           </div>
 
           {/* RIGHT NAVIGATION LINKS (5 cols) & UTILITY ICONS */}
           <div className="col-span-5 flex items-center justify-end gap-6 xl:gap-10">
             <nav className="hidden lg:flex items-center gap-7 xl:gap-11 text-xs xl:text-[13px] font-bold text-[#1C1814] tracking-[0.14em] uppercase">
-              <a href="#heritage" className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0">
+              <Link
+                href="/about"
+                className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0"
+              >
                 About Us
-              </a>
+              </Link>
 
               <a
-                href="#special-moments"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleCategorySelect('Silver');
-                }}
+                href="#contact-footer"
                 className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0"
               >
                 Contact Us
@@ -373,7 +411,11 @@ export const Header: React.FC<HeaderProps> = ({
                 className="lg:hidden p-1.5 text-stone-800 hover:text-[#9A1E2E] cursor-pointer"
                 aria-label="Toggle menu"
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {mobileMenuOpen ? (
+                  <X className="w-6 h-6" />
+                ) : (
+                  <Menu className="w-6 h-6" />
+                )}
               </button>
             </div>
           </div>
@@ -403,17 +445,21 @@ export const Header: React.FC<HeaderProps> = ({
                             <button
                               type="button"
                               onMouseEnter={() => setHoveredCategory(cat.id)}
-                              onClick={() => handleCategorySelect(cat.id, 'All')}
+                              onClick={() =>
+                                handleCategorySelect(cat.id, "All")
+                              }
                               className={`w-full text-left px-3.5 py-2 rounded-full text-xs transition-all flex items-center justify-between cursor-pointer ${
                                 isActive
-                                  ? 'bg-[#FAF5EE] text-[#9A1E2E] font-bold shadow-2xs'
-                                  : 'text-stone-700 hover:text-[#9A1E2E] hover:bg-stone-50 font-medium'
+                                  ? "bg-[#FAF5EE] text-[#9A1E2E] font-bold shadow-2xs"
+                                  : "text-stone-700 hover:text-[#9A1E2E] hover:bg-stone-50 font-medium"
                               }`}
                             >
                               <span>{cat.label}</span>
                               <ArrowRight
                                 className={`w-3.5 h-3.5 transition-opacity ${
-                                  isActive ? 'opacity-100 text-[#9A1E2E]' : 'opacity-0'
+                                  isActive
+                                    ? "opacity-100 text-[#9A1E2E]"
+                                    : "opacity-0"
                                 }`}
                               />
                             </button>
@@ -439,17 +485,24 @@ export const Header: React.FC<HeaderProps> = ({
                             <button
                               type="button"
                               onMouseEnter={() => setHoveredSubProduct(sub.id)}
-                              onClick={() => handleCategorySelect(hoveredCategory || 'All', sub.id)}
+                              onClick={() =>
+                                handleCategorySelect(
+                                  hoveredCategory || "All",
+                                  sub.id,
+                                )
+                              }
                               className={`w-full text-left px-3.5 py-1.5 rounded-full text-xs transition-all flex items-center justify-between cursor-pointer ${
                                 isActive
-                                  ? 'bg-[#FAF0F2] text-[#9A1E2E] font-bold shadow-2xs'
-                                  : 'text-stone-700 hover:text-[#9A1E2E] hover:bg-stone-50 font-medium'
+                                  ? "bg-[#FAF0F2] text-[#9A1E2E] font-bold shadow-2xs"
+                                  : "text-stone-700 hover:text-[#9A1E2E] hover:bg-stone-50 font-medium"
                               }`}
                             >
                               <span>{sub.label}</span>
                               <ArrowRight
                                 className={`w-3.5 h-3.5 transition-opacity ${
-                                  isActive ? 'opacity-100 text-[#9A1E2E]' : 'opacity-0'
+                                  isActive
+                                    ? "opacity-100 text-[#9A1E2E]"
+                                    : "opacity-0"
                                 }`}
                               />
                             </button>
@@ -466,7 +519,10 @@ export const Header: React.FC<HeaderProps> = ({
                       {previewProduct && (
                         <div
                           onClick={() =>
-                            handleCategorySelect(previewProduct.category, previewProduct.subProduct)
+                            handleCategorySelect(
+                              previewProduct.category,
+                              previewProduct.subProduct,
+                            )
                           }
                           className="relative w-full h-48 sm:h-52 rounded-2xl overflow-hidden border border-[#E8DAC2]/80 bg-[#FBF8F3] group/spotlight cursor-pointer shadow-xs hover:shadow-md transition-all duration-300"
                         >
@@ -483,10 +539,11 @@ export const Header: React.FC<HeaderProps> = ({
                           <div className="absolute bottom-3 left-3 pointer-events-none">
                             <div className="bg-[#1C1814]/85 backdrop-blur-md px-3.5 py-1.5 rounded-xl text-white shadow-sm flex items-center gap-2.5 border border-white/10">
                               <span className="font-serif text-xs font-medium tracking-wide text-stone-100">
-                                {previewProduct.shortName || previewProduct.name}
+                                {previewProduct.shortName ||
+                                  previewProduct.name}
                               </span>
                               <span className="text-xs text-[#E8C882] font-semibold shrink-0">
-                                ₹{previewProduct.price.toLocaleString('en-IN')}
+                                ₹{previewProduct.price.toLocaleString("en-IN")}
                               </span>
                             </div>
                           </div>
@@ -496,7 +553,7 @@ export const Header: React.FC<HeaderProps> = ({
 
                     {/* Little Luxuries On Sale Banner (Directly below image) */}
                     <div
-                      onClick={() => handleCategorySelect('Gold')}
+                      onClick={() => handleCategorySelect("Gold")}
                       className="mt-3.5 bg-gradient-to-r from-[#28050B] via-[#3D0A13] to-[#28050B] rounded-2xl p-4 sm:p-5 text-white flex items-center justify-between shadow-sm cursor-pointer group/sale hover:brightness-105 transition-all"
                     >
                       <div>
@@ -507,8 +564,11 @@ export const Header: React.FC<HeaderProps> = ({
                           On Sale
                         </h6>
                         <p className="text-xs text-[#F2DFBA]/90 font-light mt-1">
-                          Up to <strong className="text-white font-medium">₹25,000 Off</strong> On
-                          Making Charges
+                          Up to{" "}
+                          <strong className="text-white font-medium">
+                            ₹25,000 Off
+                          </strong>{" "}
+                          On Making Charges
                         </p>
                       </div>
 
@@ -516,7 +576,7 @@ export const Header: React.FC<HeaderProps> = ({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleCategorySelect('Gold');
+                          handleCategorySelect("Gold");
                         }}
                         className="bg-[#8A1623] hover:bg-[#A81B2B] text-white text-[11px] font-bold tracking-[0.18em] uppercase px-6 py-2.5 rounded-full transition-colors shrink-0 shadow-sm border border-white/10 cursor-pointer"
                       >
@@ -543,7 +603,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </h4>
                   <button
                     type="button"
-                    onClick={() => handleCategorySelect('All', 'All')}
+                    onClick={() => handleCategorySelect("All", "All")}
                     className="text-[11px] uppercase tracking-[0.18em] font-semibold text-stone-500 hover:text-[#9A1E2E] flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>View All</span>
@@ -556,7 +616,9 @@ export const Header: React.FC<HeaderProps> = ({
                     <button
                       key={col.id}
                       type="button"
-                      onClick={() => handleCategorySelect(col.category, col.subProduct)}
+                      onClick={() =>
+                        handleCategorySelect(col.category, col.subProduct)
+                      }
                       className="relative aspect-[3/4] rounded-2xl overflow-hidden border border-[#E8DAC2]/80 bg-[#FAF8F5] group cursor-pointer shadow-xs hover:shadow-md transition-all duration-300"
                     >
                       <Image
@@ -581,7 +643,10 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Quick Search Slideout Bar */}
         {searchOpen && (
           <div className="max-w-7xl mx-auto px-6 sm:px-12 mt-3 pt-3 border-t border-stone-100 animate-in fade-in duration-150">
-            <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="relative flex items-center"
+            >
               <Search className="absolute left-3.5 w-4 h-4 text-stone-400" />
               <input
                 type="text"
@@ -605,42 +670,36 @@ export const Header: React.FC<HeaderProps> = ({
         {mobileMenuOpen && (
           <div className="lg:hidden mt-3 bg-white rounded-2xl p-5 space-y-4 shadow-xl border border-stone-200">
             <div className="space-y-3 font-semibold text-xs tracking-wider uppercase">
-              <a
-                href="#hero"
+              <Link
+                href="/"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block text-[#9A1E2E]"
               >
                 Home
-              </a>
-              <a
-                href="#categories"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  handleCategorySelect('All');
-                }}
+              </Link>
+              <Link
+                href="/#categories"
+                onClick={() => setMobileMenuOpen(false)}
                 className="block text-stone-700 hover:text-[#9A1E2E]"
               >
                 Our Brands &amp; Collections
-              </a>
-              <a
-                href="#product-explorer"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  handleCategorySelect('All');
-                }}
+              </Link>
+              <Link
+                href="/#product-explorer"
+                onClick={() => setMobileMenuOpen(false)}
                 className="block text-stone-700 hover:text-[#9A1E2E]"
               >
                 Shop Online &amp; All Jewellery
-              </a>
-              <a
-                href="#heritage"
+              </Link>
+              <Link
+                href="/about"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block text-stone-700 hover:text-[#9A1E2E]"
               >
                 About Us &amp; Craftsmanship
-              </a>
+              </Link>
               <a
-                href="#contact-section"
+                href="#contact-footer"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block text-stone-700 hover:text-[#9A1E2E]"
               >

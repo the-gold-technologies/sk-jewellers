@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Image from 'next/image';
-import { Star, ShieldCheck, Heart } from 'lucide-react';
-import { TESTIMONIALS_DATA } from '@/data/jewelleryData';
+import React from "react";
+import Image from "next/image";
+import { Star, ShieldCheck, Heart } from "lucide-react";
+import { TESTIMONIALS_DATA } from "@/data/jewelleryData";
 
 export const Testimonials: React.FC = () => {
   return (
@@ -15,12 +15,12 @@ export const Testimonials: React.FC = () => {
             <Heart className="w-3.5 h-3.5 fill-[#C59B27] text-[#C59B27]" />
             <span>Patron Experiences</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-[#0B2319] tracking-tight">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-[#1C1814] tracking-tight">
             Loved By Thousands
           </h2>
           <p className="mt-2 text-stone-600 text-sm sm:text-base font-light">
-            Real stories from our patrons celebrating engagements, festive pujas, and heirloom
-            milestones.
+            Real stories from our patrons celebrating engagements, festive
+            pujas, and heirloom milestones.
           </p>
         </div>
 
@@ -53,10 +53,17 @@ export const Testimonials: React.FC = () => {
               {/* Reviewer Profile */}
               <div className="pt-5 mt-5 border-t border-stone-100 flex items-center gap-3">
                 <div className="relative w-11 h-11 rounded-full overflow-hidden border border-[#C59B27]/30 shrink-0">
-                  <Image src={t.image} alt={t.name} fill className="object-cover" />
+                  <Image
+                    src={t.image}
+                    alt={t.name}
+                    fill
+                    className="object-cover"
+                  />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#0B2319] leading-snug">{t.name}</h4>
+                  <h4 className="text-sm font-bold text-[#1C1814] leading-snug">
+                    {t.name}
+                  </h4>
                   <div className="flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
                     <ShieldCheck className="w-3 h-3" />
                     <span>Verified Buyer • {t.city}</span>

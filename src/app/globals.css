@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 :root {
   --background: #fbf9f5;
@@ -6,8 +6,8 @@
   --gold-primary: #c59b27;
   --gold-dark: #996515;
   --gold-light: #f3e5ab;
-  --emerald-deep: #0b2319;
-  --emerald-light: #16402f;
+  --espresso-deep: #1e1712;
+  --espresso-light: #2e241c;
   --ivory-surface: #f7f3eb;
   --card-border: rgba(197, 155, 39, 0.18);
 }
@@ -38,8 +38,8 @@
   background: linear-gradient(135deg, #dfba63 0%, #c59b27 50%, #9e7518 100%);
 }
 
-.bg-emerald-gradient {
-  background: linear-gradient(135deg, #0b2319 0%, #13392a 50%, #081711 100%);
+.bg-espresso-gradient {
+  background: linear-gradient(135deg, #2e241c 0%, #1e1712 55%, #140f0b 100%);
 }
 
 .text-gold-gradient {
@@ -74,13 +74,18 @@
 }
 
 .animate-shimmer::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
   animation: shimmer 2.5s infinite;
 }
 
@@ -117,4 +122,44 @@
 
 .marquee-track:hover {
   animation-play-state: paused !important;
+}
+
+/* Category carousel: infinite one-by-one glide, pauses on hover/focus */
+.category-marquee {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  animation: marquee-rtl 40s linear infinite;
+  will-change: transform;
+}
+
+.category-marquee-viewport:hover .category-marquee,
+.category-marquee-viewport:focus-within .category-marquee {
+  animation-play-state: paused;
+}
+
+.category-marquee-viewport {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-marquee {
+    animation: none;
+  }
+  .category-marquee-viewport {
+    overflow-x: auto !important;
+  }
 }

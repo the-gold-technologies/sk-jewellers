@@ -1,9 +1,13 @@
-'use client';
+"use client";
 
-import React, { useState, useMemo, useRef, useEffect } from 'react';
-import Image from 'next/image';
-import { Eye, Search, Check, RotateCcw, X, ChevronDown } from 'lucide-react';
-import { Product, PRODUCTS_DATA, SUB_PRODUCTS_LIST } from '@/data/jewelleryData';
+import React, { useState, useMemo, useRef, useEffect } from "react";
+import Image from "next/image";
+import { Eye, Search, Check, RotateCcw, X, ChevronDown } from "lucide-react";
+import {
+  Product,
+  PRODUCTS_DATA,
+  SUB_PRODUCTS_LIST,
+} from "@/data/jewelleryData";
 
 interface ProductExplorerProps {
   selectedCategory: string;
@@ -11,23 +15,30 @@ interface ProductExplorerProps {
   onSelectCategory: (cat: string) => void;
   onSelectSubProduct: (sub: string) => void;
   onQuickView: (product: Product) => void;
-  currency: 'INR' | 'USD';
+  currency: "INR" | "USD";
 }
 
 const CATEGORY_TABS = [
-  { id: 'All', label: 'All Collections' },
-  { id: 'Gold', label: 'Gold' },
-  { id: 'Silver', label: 'Silver' },
-  { id: 'Electroplated', label: 'Electroplated' },
-  { id: 'Utensils', label: 'Sacred Utensils' },
-  { id: 'Idols', label: 'Divine Idols' },
+  { id: "All", label: "All Collections" },
+  { id: "Gold", label: "Gold" },
+  { id: "Silver", label: "Silver" },
+  { id: "Electroplated", label: "Electroplated" },
+  { id: "Utensils", label: "Sacred Utensils" },
+  { id: "Idols", label: "Divine Idols" },
+  { id: "StudexPiercing", label: "Studex® Piercing" },
+  { id: "Gemstones", label: "Gemstones" },
+  { id: "HealingCrystals", label: "Healing Crystals" },
+  { id: "Bullion", label: "Gold & Silver Bullion" },
 ];
 
-const SORT_OPTIONS: { id: 'featured' | 'price-asc' | 'price-desc' | 'rating'; label: string }[] = [
-  { id: 'featured', label: 'Featured' },
-  { id: 'price-asc', label: 'Price: Low to High' },
-  { id: 'price-desc', label: 'Price: High to Low' },
-  { id: 'rating', label: 'Top Rated' },
+const SORT_OPTIONS: {
+  id: "featured" | "price-asc" | "price-desc" | "rating";
+  label: string;
+}[] = [
+  { id: "featured", label: "Featured" },
+  { id: "price-asc", label: "Price: Low to High" },
+  { id: "price-desc", label: "Price: High to Low" },
+  { id: "rating", label: "Top Rated" },
 ];
 
 export const ProductExplorer: React.FC<ProductExplorerProps> = ({
@@ -38,10 +49,10 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
   onQuickView,
   currency,
 }) => {
-  const [searchFilter, setSearchFilter] = useState('');
-  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating'>(
-    'featured'
-  );
+  const [searchFilter, setSearchFilter] = useState("");
+  const [sortBy, setSortBy] = useState<
+    "featured" | "price-asc" | "price-desc" | "rating"
+  >("featured");
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isSubProductOpen, setIsSubProductOpen] = useState(false);
   const [isSortOpen, setIsSortOpen] = useState(false);
@@ -52,29 +63,37 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (categoryRef.current && !categoryRef.current.contains(e.target as Node)) {
+      if (
+        categoryRef.current &&
+        !categoryRef.current.contains(e.target as Node)
+      ) {
         setIsCategoryOpen(false);
       }
-      if (subProductRef.current && !subProductRef.current.contains(e.target as Node)) {
+      if (
+        subProductRef.current &&
+        !subProductRef.current.contains(e.target as Node)
+      ) {
         setIsSubProductOpen(false);
       }
       if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
         setIsSortOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // Filtered and Sorted list
   const filteredProducts = useMemo(() => {
     return PRODUCTS_DATA.filter((item) => {
-      const matchCategory = selectedCategory === 'All' || item.category === selectedCategory;
+      const matchCategory =
+        selectedCategory === "All" || item.category === selectedCategory;
 
-      const matchSub = selectedSubProduct === 'All' || item.subProduct === selectedSubProduct;
+      const matchSub =
+        selectedSubProduct === "All" || item.subProduct === selectedSubProduct;
 
       const matchSearch =
-        searchFilter.trim() === '' ||
+        searchFilter.trim() === "" ||
         item.name.toLowerCase().includes(searchFilter.toLowerCase()) ||
         item.category.toLowerCase().includes(searchFilter.toLowerCase()) ||
         item.subProduct.toLowerCase().includes(searchFilter.toLowerCase()) ||
@@ -82,28 +101,30 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
 
       return matchCategory && matchSub && matchSearch;
     }).sort((a, b) => {
-      if (sortBy === 'price-asc') return a.price - b.price;
-      if (sortBy === 'price-desc') return b.price - a.price;
-      if (sortBy === 'rating') return b.rating - a.rating;
+      if (sortBy === "price-asc") return a.price - b.price;
+      if (sortBy === "price-desc") return b.price - a.price;
+      if (sortBy === "rating") return b.rating - a.rating;
       return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
     });
   }, [selectedCategory, selectedSubProduct, searchFilter, sortBy]);
 
   const formatPrice = (priceInINR: number) => {
-    if (currency === 'USD') {
+    if (currency === "USD") {
       const usdPrice = Math.round(priceInINR / 84);
-      return `$${usdPrice.toLocaleString('en-US')}`;
+      return `$${usdPrice.toLocaleString("en-US")}`;
     }
-    return `₹${priceInINR.toLocaleString('en-IN')}`;
+    return `₹${priceInINR.toLocaleString("en-IN")}`;
   };
 
   const hasActiveFilters =
-    selectedCategory !== 'All' || selectedSubProduct !== 'All' || searchFilter.trim() !== '';
+    selectedCategory !== "All" ||
+    selectedSubProduct !== "All" ||
+    searchFilter.trim() !== "";
 
   const handleResetFilters = () => {
-    onSelectCategory('All');
-    onSelectSubProduct('All');
-    setSearchFilter('');
+    onSelectCategory("All");
+    onSelectSubProduct("All");
+    setSearchFilter("");
   };
 
   return (
@@ -121,8 +142,8 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
             Our Most Loved Pieces
           </h2>
           <p className="mt-2 text-stone-500 text-xs sm:text-sm font-light">
-            Handcrafted with devotion in 22K pure gold, sterling silver, and consecrated sacred
-            metal.
+            Handcrafted with devotion in 22K pure gold, sterling silver, and
+            consecrated sacred metal.
           </p>
         </div>
 
@@ -130,8 +151,10 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
         <div className="mb-8 sm:mb-10">
           {/* Top: Showing Creations Count */}
           <div className="mb-3.5 text-xs text-stone-500 font-light">
-            Showing{' '}
-            <strong className="text-stone-900 font-medium">{filteredProducts.length}</strong>{' '}
+            Showing{" "}
+            <strong className="text-stone-900 font-medium">
+              {filteredProducts.length}
+            </strong>{" "}
             creations
           </div>
 
@@ -154,12 +177,12 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                     Collection:
                   </span>
                   <span className="font-medium text-stone-800">
-                    {CATEGORY_TABS.find((c) => c.id === selectedCategory)?.label ||
-                      'All Collections'}
+                    {CATEGORY_TABS.find((c) => c.id === selectedCategory)
+                      ?.label || "All Collections"}
                   </span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-[#9E7518] transition-transform duration-200 ${
-                      isCategoryOpen ? 'rotate-180' : ''
+                      isCategoryOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
@@ -181,12 +204,14 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                           }}
                           className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${
                             isSelected
-                              ? 'bg-[#FAF5EE] text-[#9E7518] font-semibold'
-                              : 'text-stone-700 hover:bg-[#FAF5EE]/70 hover:text-[#9E7518]'
+                              ? "bg-[#FAF5EE] text-[#9E7518] font-semibold"
+                              : "text-stone-700 hover:bg-[#FAF5EE]/70 hover:text-[#9E7518]"
                           }`}
                         >
                           <span>{tab.label}</span>
-                          {isSelected && <Check className="w-3.5 h-3.5 text-[#9E7518] shrink-0" />}
+                          {isSelected && (
+                            <Check className="w-3.5 h-3.5 text-[#9E7518] shrink-0" />
+                          )}
                         </button>
                       );
                     })}
@@ -209,12 +234,12 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                     Type:
                   </span>
                   <span className="font-medium text-stone-800">
-                    {SUB_PRODUCTS_LIST.find((s) => s.id === selectedSubProduct)?.label ||
-                      'All Items'}
+                    {SUB_PRODUCTS_LIST.find((s) => s.id === selectedSubProduct)
+                      ?.label || "All Items"}
                   </span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-[#9E7518] transition-transform duration-200 ${
-                      isSubProductOpen ? 'rotate-180' : ''
+                      isSubProductOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
@@ -236,12 +261,14 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                           }}
                           className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${
                             isSelected
-                              ? 'bg-[#FAF5EE] text-[#9E7518] font-semibold'
-                              : 'text-stone-700 hover:bg-[#FAF5EE]/70 hover:text-[#9E7518]'
+                              ? "bg-[#FAF5EE] text-[#9E7518] font-semibold"
+                              : "text-stone-700 hover:bg-[#FAF5EE]/70 hover:text-[#9E7518]"
                           }`}
                         >
                           <span>{sub.label}</span>
-                          {isSelected && <Check className="w-3.5 h-3.5 text-[#9E7518] shrink-0" />}
+                          {isSelected && (
+                            <Check className="w-3.5 h-3.5 text-[#9E7518] shrink-0" />
+                          )}
                         </button>
                       );
                     })}
@@ -275,7 +302,7 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                 />
                 {searchFilter && (
                   <button
-                    onClick={() => setSearchFilter('')}
+                    onClick={() => setSearchFilter("")}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
                   >
                     <X className="w-3 h-3" />
@@ -298,11 +325,12 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                     Sort:
                   </span>
                   <span className="font-medium text-stone-800">
-                    {SORT_OPTIONS.find((opt) => opt.id === sortBy)?.label || 'Featured'}
+                    {SORT_OPTIONS.find((opt) => opt.id === sortBy)?.label ||
+                      "Featured"}
                   </span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-[#9E7518] transition-transform duration-200 ${
-                      isSortOpen ? 'rotate-180' : ''
+                      isSortOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
@@ -324,12 +352,14 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                           }}
                           className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${
                             isSelected
-                              ? 'bg-[#FAF5EE] text-[#9E7518] font-semibold'
-                              : 'text-stone-700 hover:bg-[#FAF5EE]/70 hover:text-[#9E7518]'
+                              ? "bg-[#FAF5EE] text-[#9E7518] font-semibold"
+                              : "text-stone-700 hover:bg-[#FAF5EE]/70 hover:text-[#9E7518]"
                           }`}
                         >
                           <span>{opt.label}</span>
-                          {isSelected && <Check className="w-3.5 h-3.5 text-[#9E7518] shrink-0" />}
+                          {isSelected && (
+                            <Check className="w-3.5 h-3.5 text-[#9E7518] shrink-0" />
+                          )}
                         </button>
                       );
                     })}
@@ -342,19 +372,29 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
 
         {/* Product Grid - Matching Reference Card UI */}
         {filteredProducts.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-3xl border border-dashed border-stone-300 p-8">
-            <p className="font-serif text-lg text-stone-700">
-              No pieces found matching your selection.
+          <div className="text-center py-16 bg-white rounded-3xl border border-dashed border-[#C59B27]/35 p-8 max-w-2xl mx-auto">
+            <p className="font-serif text-xl text-stone-800">
+              New pieces arriving soon.
             </p>
-            <p className="text-xs text-stone-400 mt-1">
-              Try switching to &quot;All Items&quot; or resetting your search filter.
+            <p className="text-sm text-stone-500 mt-2 font-light">
+              Visit our store or contact us to enquire.
             </p>
-            <button
-              onClick={handleResetFilters}
-              className="mt-4 bg-[#1C1917] text-white text-xs px-5 py-2.5 rounded-full font-medium hover:bg-stone-800 transition-colors cursor-pointer"
-            >
-              Reset Filters
-            </button>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href="https://wa.me/919876500000"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-[#9A1E2E] text-white text-xs px-6 py-2.5 rounded-full font-medium hover:bg-[#801420] transition-colors cursor-pointer"
+              >
+                Enquire on WhatsApp
+              </a>
+              <button
+                onClick={handleResetFilters}
+                className="bg-[#1C1917] text-white text-xs px-5 py-2.5 rounded-full font-medium hover:bg-stone-800 transition-colors cursor-pointer"
+              >
+                View All Collections
+              </button>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">

@@ -1,12 +1,15 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Image from 'next/image';
-import { ShieldCheck, Award, Sparkles, Scale, RefreshCw } from 'lucide-react';
+import React from "react";
+import Image from "next/image";
+import { ShieldCheck, Award, Sparkles, Scale, RefreshCw } from "lucide-react";
 
 export const HeritageCraftsmanship: React.FC = () => {
   return (
-    <section id="heritage" className="py-20 bg-[#FAF7F2] border-t border-[#C59B27]/15">
+    <section
+      id="heritage"
+      className="py-20 bg-[#FAF7F2] border-t border-[#C59B27]/15"
+    >
       <div className="max-w-7xl mx-auto px-6 sm:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Column: Workshop Artisan & Wax Seal Arch */}
@@ -23,12 +26,12 @@ export const HeritageCraftsmanship: React.FC = () => {
               </div>
 
               {/* Floating Wax Seal Monogram Badge */}
-              <div className="absolute -bottom-6 -right-6 bg-[#0B2319] text-[#E5C378] p-5 rounded-2xl shadow-xl border border-[#C59B27]/40 flex flex-col items-center justify-center text-center w-36">
+              <div className="absolute -bottom-6 -right-6 bg-[#F3EADB] text-[#8C6411] p-5 rounded-2xl shadow-xl border border-[#C59B27]/40 flex flex-col items-center justify-center text-center w-36">
                 <Award className="w-8 h-8 text-[#C59B27] mb-1" />
-                <span className="text-[10px] uppercase font-bold tracking-widest text-[#E5C378]">
+                <span className="text-[10px] uppercase font-bold tracking-widest text-[#8C6411]">
                   EST. 1984
                 </span>
-                <span className="text-xs font-serif font-bold text-white mt-0.5">
+                <span className="text-xs font-serif font-bold text-[#1C1814] mt-0.5">
                   Handcrafted With Devotion
                 </span>
               </div>
@@ -42,16 +45,17 @@ export const HeritageCraftsmanship: React.FC = () => {
               <span>Generations of Trust</span>
             </div>
 
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-[#0B2319] leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-[#1C1814] leading-tight">
               A Legacy of Grace, Purity <br className="hidden sm:inline" />
               &amp; Timeless Craftsmanship
             </h2>
 
             <p className="text-stone-600 text-sm sm:text-base leading-relaxed font-light">
-              For over four decades, our master karigars (artisans) have merged ancient Shilpa
-              Shastra precision with modern jewelry design. Every piece — whether an everyday 925
-              silver payal, an imperial 22K gold bridal necklace, or an auspicious consecrated
-              silver puja thali — is an enduring emblem of pride.
+              For over four decades, our master karigars (artisans) have merged
+              ancient Shilpa Shastra precision with modern jewelry design. Every
+              piece — whether an everyday 925 silver payal, an imperial 22K gold
+              bridal necklace, or an auspicious consecrated silver puja thali —
+              is an enduring emblem of pride.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
@@ -60,7 +64,9 @@ export const HeritageCraftsmanship: React.FC = () => {
                   <ShieldCheck className="w-5 h-5 text-[#8C6411]" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#0B2319]">100% BIS Hallmarked</h4>
+                  <h4 className="text-sm font-bold text-[#1C1814]">
+                    100% BIS Hallmarked
+                  </h4>
                   <p className="text-xs text-stone-500 mt-0.5">
                     Laser-engraved BIS HUID mark verifying 22K/18K purity.
                   </p>
@@ -72,7 +78,7 @@ export const HeritageCraftsmanship: React.FC = () => {
                   <Scale className="w-5 h-5 text-[#8C6411]" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#0B2319]">
+                  <h4 className="text-sm font-bold text-[#1C1814]">
                     Certified 925 &amp; 999 Silver
                   </h4>
                   <p className="text-xs text-stone-500 mt-0.5">
@@ -86,9 +92,12 @@ export const HeritageCraftsmanship: React.FC = () => {
                   <RefreshCw className="w-5 h-5 text-[#8C6411]" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#0B2319]">Lifetime Buyback</h4>
+                  <h4 className="text-sm font-bold text-[#1C1814]">
+                    Lifetime Buyback
+                  </h4>
                   <p className="text-xs text-stone-500 mt-0.5">
-                    Transparent valuation and exchange at prevailing bullion market rates.
+                    Transparent valuation and exchange at prevailing bullion
+                    market rates.
                   </p>
                 </div>
               </div>
@@ -98,9 +107,12 @@ export const HeritageCraftsmanship: React.FC = () => {
                   <Award className="w-5 h-5 text-[#8C6411]" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#0B2319]">Ethically Sourced</h4>
+                  <h4 className="text-sm font-bold text-[#1C1814]">
+                    Ethically Sourced
+                  </h4>
                   <p className="text-xs text-stone-500 mt-0.5">
-                    Conflict-free diamonds, certified gemstones, and green refining.
+                    Conflict-free diamonds, certified gemstones, and green
+                    refining.
                   </p>
                 </div>
               </div>

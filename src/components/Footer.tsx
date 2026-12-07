@@ -1,31 +1,32 @@
-'use client';
+"use client";
 
-import { ShieldCheck, Phone, Mail, MapPin } from 'lucide-react';
+import Link from "next/link";
+import { ShieldCheck, Phone, Mail, MapPin } from "lucide-react";
+import { CATEGORIES_DATA } from "@/data/jewelleryData";
 
 interface FooterProps {
   onSelectCategory?: (category: string, subProduct?: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onSelectCategory }) => {
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
+export const Footer: React.FC<FooterProps> = () => {
   return (
     <footer
       id="contact-footer"
       className="bg-[#181D1A] text-stone-200 pt-16 pb-12 border-t-2 border-[#C59B27]/40"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-12">
-        {/* Main Clean 3-Column Luxury Layout */}
+        {/* Main Clean Multi-Column Luxury Layout */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/15">
-          {/* Column 1: Brand & Heritage (5 cols) */}
-          <div className="lg:col-span-5 space-y-4">
+          {/* Column 1: Brand & Heritage (4 cols) */}
+          <div className="lg:col-span-4 space-y-4">
             {/* Brand Logo matching Navbar exactly */}
             <div className="flex items-center gap-3">
               <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
-                <svg viewBox="0 0 28 28" fill="none" className="w-9 h-9 text-[#E5B842]">
+                <svg
+                  viewBox="0 0 28 28"
+                  fill="none"
+                  className="w-9 h-9 text-[#E5B842]"
+                >
                   <polygon
                     points="7,4 21,4 26,12 14,26 2,12"
                     fill="#242C26"
@@ -33,12 +34,54 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory }) => {
                     strokeWidth="1.5"
                     strokeLinejoin="round"
                   />
-                  <line x1="2" y1="12" x2="26" y2="12" stroke="#F3C853" strokeWidth="1.2" />
-                  <line x1="7" y1="4" x2="14" y2="12" stroke="#F3C853" strokeWidth="1.2" />
-                  <line x1="21" y1="4" x2="14" y2="12" stroke="#F3C853" strokeWidth="1.2" />
-                  <line x1="14" y1="12" x2="14" y2="26" stroke="#F3C853" strokeWidth="1.2" />
-                  <line x1="8" y1="12" x2="14" y2="26" stroke="#F3C853" strokeWidth="1.2" />
-                  <line x1="20" y1="12" x2="14" y2="26" stroke="#F3C853" strokeWidth="1.2" />
+                  <line
+                    x1="2"
+                    y1="12"
+                    x2="26"
+                    y2="12"
+                    stroke="#F3C853"
+                    strokeWidth="1.2"
+                  />
+                  <line
+                    x1="7"
+                    y1="4"
+                    x2="14"
+                    y2="12"
+                    stroke="#F3C853"
+                    strokeWidth="1.2"
+                  />
+                  <line
+                    x1="21"
+                    y1="4"
+                    x2="14"
+                    y2="12"
+                    stroke="#F3C853"
+                    strokeWidth="1.2"
+                  />
+                  <line
+                    x1="14"
+                    y1="12"
+                    x2="14"
+                    y2="26"
+                    stroke="#F3C853"
+                    strokeWidth="1.2"
+                  />
+                  <line
+                    x1="8"
+                    y1="12"
+                    x2="14"
+                    y2="26"
+                    stroke="#F3C853"
+                    strokeWidth="1.2"
+                  />
+                  <line
+                    x1="20"
+                    y1="12"
+                    x2="14"
+                    y2="26"
+                    stroke="#F3C853"
+                    strokeWidth="1.2"
+                  />
                 </svg>
               </div>
               <div className="flex flex-col">
@@ -52,8 +95,8 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory }) => {
             </div>
 
             <p className="text-sm text-stone-300 leading-relaxed max-w-sm font-normal">
-              Crafting certified 22K hallmarked gold, 925 sterling silver heirlooms, and consecrated
-              puja silverware since 1984.
+              Crafting certified 22K hallmarked gold, 925 sterling silver
+              heirlooms, and consecrated puja silverware since 1984.
             </p>
 
             <div className="pt-2 flex items-center gap-2.5 text-xs text-white font-medium">
@@ -95,63 +138,76 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory }) => {
             </div>
           </div>
 
-          {/* Column 2: Essential Quick Links (3 cols) */}
+          {/* Column 2: Collections (3 cols) */}
           <div className="lg:col-span-3 space-y-3.5">
+            <h4 className="font-serif text-sm font-bold text-white uppercase tracking-[0.18em]">
+              Collections
+            </h4>
+            <ul className="space-y-2.5 text-sm text-stone-200">
+              {CATEGORIES_DATA.map((cat) => (
+                <li key={cat.id}>
+                  <Link
+                    href={`/${cat.slug}`}
+                    className="hover:text-[#F3C853] transition-colors"
+                  >
+                    {cat.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Essential Quick Links (2 cols) */}
+          <div className="lg:col-span-2 space-y-3.5">
             <h4 className="font-serif text-sm font-bold text-white uppercase tracking-[0.18em]">
               Quick Navigation
             </h4>
             <ul className="space-y-3 text-sm text-stone-200">
               <li>
-                <button
-                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                  className="hover:text-[#F3C853] transition-colors cursor-pointer"
+                <Link
+                  href="/"
+                  className="hover:text-[#F3C853] transition-colors"
                 >
                   Home
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    onSelectCategory?.('All');
-                    scrollTo('categories');
-                  }}
-                  className="hover:text-[#F3C853] transition-colors cursor-pointer"
+                <Link
+                  href="/#categories"
+                  className="hover:text-[#F3C853] transition-colors"
                 >
                   Shop
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    onSelectCategory?.('All');
-                    scrollTo('product-explorer');
-                  }}
-                  className="hover:text-[#F3C853] transition-colors cursor-pointer"
+                <Link
+                  href="/#product-explorer"
+                  className="hover:text-[#F3C853] transition-colors"
                 >
                   Collections
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => scrollTo('heritage')}
-                  className="hover:text-[#F3C853] transition-colors cursor-pointer"
+                <Link
+                  href="/about"
+                  className="hover:text-[#F3C853] transition-colors"
                 >
                   About Us
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => scrollTo('contact-section')}
-                  className="hover:text-[#F3C853] transition-colors cursor-pointer"
+                <a
+                  href="#contact-footer"
+                  className="hover:text-[#F3C853] transition-colors"
                 >
                   Contact
-                </button>
+                </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Customer Concierge & Flagship (4 cols) */}
-          <div className="lg:col-span-4 space-y-3.5">
+          {/* Column 4: Customer Concierge & Flagship (3 cols) */}
+          <div className="lg:col-span-3 space-y-3.5">
             <h4 className="font-serif text-sm font-bold text-white uppercase tracking-[0.18em]">
               Client Concierge
             </h4>
@@ -164,7 +220,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory }) => {
                 <Mail className="w-4 h-4 text-[#E5B842] shrink-0" />
                 <a
                   href="mailto:concierge@skjewellers.com"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#F3C853] transition-colors"
                 >
                   concierge@skjewellers.com
                 </a>
@@ -172,7 +228,8 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory }) => {
               <li className="flex items-start gap-2.5 pt-0.5">
                 <MapPin className="w-4 h-4 text-[#E5B842] shrink-0 mt-0.5" />
                 <span className="text-stone-300 leading-snug">
-                  Flagship Boutiques: Zaveri Bazaar, Mumbai &bull; Connaught Place, New Delhi
+                  Flagship Boutiques: Zaveri Bazaar, Mumbai &bull; Connaught
+                  Place, New Delhi
                 </span>
               </li>
               <li className="pt-1 text-xs text-stone-400 font-medium">
@@ -184,9 +241,13 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory }) => {
 
         {/* Bottom Bar: Copyright & Subtle Payment Safe Badges */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-300 text-center sm:text-left">
-          <div className="font-normal">&copy; 2026 SK JEWELLERS. All Rights Reserved.</div>
+          <div className="font-normal">
+            &copy; 2026 SK JEWELLERS. All Rights Reserved.
+          </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-stone-400 font-medium">Secure Payments:</span>
+            <span className="text-xs text-stone-400 font-medium">
+              Secure Payments:
+            </span>
             <div className="flex items-center gap-2 text-xs font-semibold text-white">
               <span className="bg-white/10 px-3 py-1 rounded-md border border-white/20 shadow-xs">
                 UPI

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useRef } from 'react';
-import Image from 'next/image';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useRef } from "react";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface InstagramPost {
   id: number;
@@ -13,38 +13,38 @@ interface InstagramPost {
 const INSTAGRAM_POSTS: InstagramPost[] = [
   {
     id: 1,
-    img: '/images/heart-pendant.jpg',
-    alt: 'Gold Diamond Pendant on Draped Silk',
+    img: "/images/heart-pendant.jpg",
+    alt: "Gold Diamond Pendant on Draped Silk",
   },
   {
     id: 2,
-    img: '/images/gold-kada.jpg',
-    alt: 'Royal 22K Gold Bangle on Ceramic Pedestal',
+    img: "/images/gold-kada.jpg",
+    alt: "Royal 22K Gold Bangle on Ceramic Pedestal",
   },
   {
     id: 3,
-    img: '/images/silver-drops.jpg',
-    alt: 'Pearl Drop Earrings on Draped Silk',
+    img: "/images/silver-drops.jpg",
+    alt: "Pearl Drop Earrings on Draped Silk",
   },
   {
     id: 4,
-    img: '/images/rings-stack.jpg',
-    alt: 'Gold Solitaire Stackable Rings on Marble',
+    img: "/images/rings-stack.jpg",
+    alt: "Gold Solitaire Stackable Rings on Marble",
   },
   {
     id: 5,
-    img: '/images/electro-emerald-ring.jpg',
-    alt: 'Imperial Emerald Cut Gemstone Ring',
+    img: "/images/electro-emerald-ring.jpg",
+    alt: "Imperial Emerald Cut Gemstone Ring",
   },
   {
     id: 6,
-    img: '/images/gold-payal.jpg',
-    alt: '22K Gold Filigree Bridal Payal on Silk',
+    img: "/images/gold-payal.jpg",
+    alt: "22K Gold Filigree Bridal Payal on Silk",
   },
   {
     id: 7,
-    img: '/images/pendant-gift.jpg',
-    alt: 'Diamond Pendant in Emerald Velvet Box',
+    img: "/images/pendant-gift.jpg",
+    alt: "Diamond Pendant in Emerald Velvet Box",
   },
 ];
 
@@ -61,12 +61,12 @@ export const InstagramCommunity: React.FC = () => {
     if (scrollRef.current.scrollLeft <= 10) {
       scrollRef.current.scrollTo({
         left: scrollRef.current.scrollWidth,
-        behavior: 'smooth',
+        behavior: "smooth",
       });
     } else {
       scrollRef.current.scrollBy({
         left: -scrollAmount,
-        behavior: 'smooth',
+        behavior: "smooth",
       });
     }
   };
@@ -78,16 +78,17 @@ export const InstagramCommunity: React.FC = () => {
     const gap = 16;
     const scrollAmount = cardWidth + gap;
 
-    const maxScroll = scrollRef.current.scrollWidth - scrollRef.current.clientWidth;
+    const maxScroll =
+      scrollRef.current.scrollWidth - scrollRef.current.clientWidth;
     if (scrollRef.current.scrollLeft >= maxScroll - 10) {
       scrollRef.current.scrollTo({
         left: 0,
-        behavior: 'smooth',
+        behavior: "smooth",
       });
     } else {
       scrollRef.current.scrollBy({
         left: scrollAmount,
-        behavior: 'smooth',
+        behavior: "smooth",
       });
     }
   };
@@ -104,21 +105,24 @@ export const InstagramCommunity: React.FC = () => {
               aria-label="Previous Instagram Photo"
               className="p-1 sm:p-2 text-stone-500 hover:text-stone-900 transition-colors focus:outline-none cursor-pointer shrink-0 mr-1 sm:mr-3"
             >
-              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.5} />
+              <ChevronLeft
+                className="w-5 h-5 sm:w-6 sm:h-6"
+                strokeWidth={1.5}
+              />
             </button>
 
             {/* 3 Visible Large Square Images with CSS Scroll Snap */}
             <div
               ref={scrollRef}
               className="flex gap-3 sm:gap-4 overflow-x-hidden scroll-smooth snap-x snap-mandatory w-full select-none"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
               {INSTAGRAM_POSTS.map((post) => (
                 <div
                   key={post.id}
                   className="snap-start shrink-0 relative aspect-square overflow-hidden bg-stone-100 group shadow-2xs hover:shadow-md transition-shadow"
                   style={{
-                    width: 'calc((100% - 2 * 0.75rem) / 3)',
+                    width: "calc((100% - 2 * 0.75rem) / 3)",
                   }}
                 >
                   <Image
@@ -145,7 +149,10 @@ export const InstagramCommunity: React.FC = () => {
               aria-label="Next Instagram Photo"
               className="p-1 sm:p-2 text-stone-500 hover:text-stone-900 transition-colors focus:outline-none cursor-pointer shrink-0 ml-1 sm:ml-3"
             >
-              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.5} />
+              <ChevronRight
+                className="w-5 h-5 sm:w-6 sm:h-6"
+                strokeWidth={1.5}
+              />
             </button>
           </div>
 

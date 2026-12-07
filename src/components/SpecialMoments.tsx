@@ -1,21 +1,23 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Image from 'next/image';
+import React from "react";
+import Image from "next/image";
 
 interface SpecialMomentsProps {
   onSelectCategory?: (category: string) => void;
 }
 
-export const SpecialMoments: React.FC<SpecialMomentsProps> = ({ onSelectCategory }) => {
+export const SpecialMoments: React.FC<SpecialMomentsProps> = ({
+  onSelectCategory,
+}) => {
   const handleWeddingClick = () => {
-    onSelectCategory?.('Gold');
-    document.getElementById('explorer')?.scrollIntoView({ behavior: 'smooth' });
+    onSelectCategory?.("Gold");
+    document.getElementById("explorer")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleGiftsClick = () => {
-    onSelectCategory?.('Silver');
-    document.getElementById('explorer')?.scrollIntoView({ behavior: 'smooth' });
+    onSelectCategory?.("Silver");
+    document.getElementById("explorer")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -129,7 +131,10 @@ export const SpecialMoments: React.FC<SpecialMomentsProps> = ({ onSelectCategory
                   viewBox="0 0 24 24"
                   stroke="currentColor"
                 >
-                  <polygon points="6,3 18,3 22,9 12,21 2,9" strokeLinejoin="round" />
+                  <polygon
+                    points="6,3 18,3 22,9 12,21 2,9"
+                    strokeLinejoin="round"
+                  />
                   <line x1="2" y1="9" x2="22" y2="9" />
                   <polyline points="6,3 12,9 18,3" strokeLinejoin="round" />
                   <line x1="12" y1="9" x2="12" y2="21" />
