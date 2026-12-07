@@ -89,6 +89,15 @@
   animation: shimmer 2.5s infinite;
 }
 
+/* Scrollable but with the scrollbar hidden (mega menu lists) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 7px;

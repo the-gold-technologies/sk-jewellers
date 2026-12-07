@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ShieldCheck, Phone, Mail, MapPin } from "lucide-react";
-import { CATEGORIES_DATA } from "@/data/jewelleryData";
 
 interface FooterProps {
   onSelectCategory?: (category: string, subProduct?: string) => void;
@@ -12,13 +11,13 @@ export const Footer: React.FC<FooterProps> = () => {
   return (
     <footer
       id="contact-footer"
-      className="bg-[#181D1A] text-stone-200 pt-16 pb-12 border-t-2 border-[#C59B27]/40"
+      className="bg-[radial-gradient(ellipse_80%_90%_at_50%_0%,#3A1F42_0%,#2A1630_50%,#1A0D1F_100%)] text-[#EFE3F0] pt-16 pb-12 border-t-2 border-[#C59B27]/50"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-12">
-        {/* Main Clean Multi-Column Luxury Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/15">
-          {/* Column 1: Brand & Heritage (4 cols) */}
-          <div className="lg:col-span-4 space-y-4">
+        {/* Main Clean 3-Column Luxury Layout */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#C9A3C4]/20">
+          {/* Column 1: Brand & Heritage (5 cols) */}
+          <div className="lg:col-span-5 space-y-4">
             {/* Brand Logo matching Navbar exactly */}
             <div className="flex items-center gap-3">
               <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
@@ -29,7 +28,7 @@ export const Footer: React.FC<FooterProps> = () => {
                 >
                   <polygon
                     points="7,4 21,4 26,12 14,26 2,12"
-                    fill="#242C26"
+                    fill="#2A1630"
                     stroke="#E5B842"
                     strokeWidth="1.5"
                     strokeLinejoin="round"
@@ -94,7 +93,7 @@ export const Footer: React.FC<FooterProps> = () => {
               </div>
             </div>
 
-            <p className="text-sm text-stone-300 leading-relaxed max-w-sm font-normal">
+            <p className="text-sm text-[#D9C4DB] leading-relaxed max-w-sm font-normal">
               Crafting certified 22K hallmarked gold, 925 sterling silver
               heirlooms, and consecrated puja silverware since 1984.
             </p>
@@ -110,7 +109,7 @@ export const Footer: React.FC<FooterProps> = () => {
                 href="https://instagram.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full bg-white/10 border border-white/20 hover:border-[#E5B842] hover:bg-[#E5B842]/20 hover:text-[#F3C853] text-white flex items-center justify-center transition-all shadow-xs cursor-pointer"
+                className="w-9 h-9 rounded-full bg-white/[0.06] border border-[#C9A3C4]/25 hover:border-[#E5B842] hover:bg-[#E5B842]/20 hover:text-[#F3C853] text-white flex items-center justify-center transition-all shadow-xs cursor-pointer"
                 aria-label="Instagram"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -119,7 +118,7 @@ export const Footer: React.FC<FooterProps> = () => {
               </a>
               <a
                 href="#"
-                className="w-9 h-9 rounded-full bg-white/10 border border-white/20 hover:border-[#E5B842] hover:bg-[#E5B842]/20 hover:text-[#F3C853] text-white flex items-center justify-center transition-all shadow-xs cursor-pointer"
+                className="w-9 h-9 rounded-full bg-white/[0.06] border border-[#C9A3C4]/25 hover:border-[#E5B842] hover:bg-[#E5B842]/20 hover:text-[#F3C853] text-white flex items-center justify-center transition-all shadow-xs cursor-pointer"
                 aria-label="Facebook"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -128,7 +127,7 @@ export const Footer: React.FC<FooterProps> = () => {
               </a>
               <a
                 href="#"
-                className="w-9 h-9 rounded-full bg-white/10 border border-white/20 hover:border-[#E5B842] hover:bg-[#E5B842]/20 hover:text-[#F3C853] text-white flex items-center justify-center transition-all shadow-xs cursor-pointer"
+                className="w-9 h-9 rounded-full bg-white/[0.06] border border-[#C9A3C4]/25 hover:border-[#E5B842] hover:bg-[#E5B842]/20 hover:text-[#F3C853] text-white flex items-center justify-center transition-all shadow-xs cursor-pointer"
                 aria-label="YouTube"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -138,31 +137,12 @@ export const Footer: React.FC<FooterProps> = () => {
             </div>
           </div>
 
-          {/* Column 2: Collections (3 cols) */}
+          {/* Column 2: Essential Quick Links (3 cols) */}
           <div className="lg:col-span-3 space-y-3.5">
-            <h4 className="font-serif text-sm font-bold text-white uppercase tracking-[0.18em]">
-              Collections
-            </h4>
-            <ul className="space-y-2.5 text-sm text-stone-200">
-              {CATEGORIES_DATA.map((cat) => (
-                <li key={cat.id}>
-                  <Link
-                    href={`/${cat.slug}`}
-                    className="hover:text-[#F3C853] transition-colors"
-                  >
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 3: Essential Quick Links (2 cols) */}
-          <div className="lg:col-span-2 space-y-3.5">
             <h4 className="font-serif text-sm font-bold text-white uppercase tracking-[0.18em]">
               Quick Navigation
             </h4>
-            <ul className="space-y-3 text-sm text-stone-200">
+            <ul className="space-y-3 text-sm text-[#EFE3F0]">
               <li>
                 <Link
                   href="/"
@@ -206,12 +186,12 @@ export const Footer: React.FC<FooterProps> = () => {
             </ul>
           </div>
 
-          {/* Column 4: Customer Concierge & Flagship (3 cols) */}
-          <div className="lg:col-span-3 space-y-3.5">
+          {/* Column 3: Customer Concierge & Flagship (4 cols) */}
+          <div className="lg:col-span-4 space-y-3.5">
             <h4 className="font-serif text-sm font-bold text-white uppercase tracking-[0.18em]">
               Client Concierge
             </h4>
-            <ul className="space-y-3 text-sm text-stone-200">
+            <ul className="space-y-3 text-sm text-[#EFE3F0]">
               <li className="flex items-center gap-2.5 text-white font-semibold">
                 <Phone className="w-4 h-4 text-[#E5B842] shrink-0" />
                 <span>+91 98765 XXXXX</span>
@@ -227,12 +207,12 @@ export const Footer: React.FC<FooterProps> = () => {
               </li>
               <li className="flex items-start gap-2.5 pt-0.5">
                 <MapPin className="w-4 h-4 text-[#E5B842] shrink-0 mt-0.5" />
-                <span className="text-stone-300 leading-snug">
+                <span className="text-[#D9C4DB] leading-snug">
                   Flagship Boutiques: Zaveri Bazaar, Mumbai &bull; Connaught
                   Place, New Delhi
                 </span>
               </li>
-              <li className="pt-1 text-xs text-stone-400 font-medium">
+              <li className="pt-1 text-xs text-[#B596B5] font-medium">
                 Mon &ndash; Sat: 10:30 AM to 8:00 PM IST
               </li>
             </ul>
@@ -240,25 +220,25 @@ export const Footer: React.FC<FooterProps> = () => {
         </div>
 
         {/* Bottom Bar: Copyright & Subtle Payment Safe Badges */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-300 text-center sm:text-left">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#D9C4DB] text-center sm:text-left">
           <div className="font-normal">
             &copy; 2026 SK JEWELLERS. All Rights Reserved.
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-stone-400 font-medium">
+            <span className="text-xs text-[#B596B5] font-medium">
               Secure Payments:
             </span>
             <div className="flex items-center gap-2 text-xs font-semibold text-white">
-              <span className="bg-white/10 px-3 py-1 rounded-md border border-white/20 shadow-xs">
+              <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
                 UPI
               </span>
-              <span className="bg-white/10 px-3 py-1 rounded-md border border-white/20 shadow-xs">
+              <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
                 VISA
               </span>
-              <span className="bg-white/10 px-3 py-1 rounded-md border border-white/20 shadow-xs">
+              <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
                 MASTERCARD
               </span>
-              <span className="bg-white/10 px-3 py-1 rounded-md border border-white/20 shadow-xs">
+              <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
                 NET BANKING
               </span>
             </div>

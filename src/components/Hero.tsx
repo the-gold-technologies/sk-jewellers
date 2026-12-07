@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 
 interface HeroProps {
   onExploreClick: () => void;
@@ -229,50 +229,59 @@ export const Hero: React.FC<HeroProps> = ({
                       : "opacity-0 translate-y-4"
                   }`}
                 >
+                  {/* Kicker: small letter-spaced label, no decorative rule */}
                   <p
-                    className={`flex items-center justify-center lg:justify-start gap-2.5 font-serif italic text-base sm:text-lg tracking-wide ${
-                      isDark ? "text-[#E8C882]" : "text-[#7A5A12]"
+                    className={`text-[11px] sm:text-xs uppercase font-semibold tracking-[0.32em] ${
+                      isDark ? "text-[#E8C882]" : "text-[#8A6212]"
                     }`}
                   >
-                    <span
-                      aria-hidden
-                      className={`h-px w-6 ${isDark ? "bg-[#E8C882]/70" : "bg-[#9E7518]/60"}`}
-                    />
                     {banner.kicker}
                   </p>
                   <Heading
-                    className={`font-serif text-[34px] sm:text-[42px] lg:text-5xl font-normal tracking-tight leading-[1.08] mt-2.5 ${
+                    className={`font-serif text-[36px] sm:text-[44px] lg:text-[52px] font-normal tracking-[-0.01em] leading-[1.12] mt-4 ${
                       isDark ? "text-white" : "text-[#1C1814]"
                     }`}
                   >
-                    {banner.title}
-                    <br />
+                    <span className="block">{banner.title}</span>
                     <span
-                      className={`font-semibold ${isDark ? "text-[#F3D79A]" : "text-[#2A1F12]"}`}
+                      className={`block mt-1 sm:mt-1.5 italic ${isDark ? "text-[#F3D79A]" : "text-[#8A6212]"}`}
                     >
                       {banner.highlight}
                     </span>
                   </Heading>
                   <p
-                    className={`text-[13px] sm:text-sm font-light leading-relaxed mt-3.5 ${
-                      isDark ? "text-[#F2DFBA]/85" : "text-stone-700"
+                    className={`text-sm sm:text-[15px] font-light leading-relaxed mt-5 max-w-[19rem] mx-auto lg:mx-0 ${
+                      isDark ? "text-[#F2DFBA]/85" : "text-[#4A4038]"
                     }`}
                   >
                     {banner.subtitle}
                   </p>
-                  <button
-                    type="button"
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => handleBannerClick(banner)}
-                    className={`group mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-[13px] font-medium tracking-wide shadow-sm hover:shadow-md transition-all cursor-pointer ${
-                      isDark
-                        ? "bg-[#C59B27] hover:bg-[#D4AB3A] text-[#28050B]"
-                        : "bg-[#1C1814] hover:bg-[#9E7518] text-white"
-                    }`}
-                  >
-                    <span>{banner.cta}</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </button>
+                  <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3">
+                    <button
+                      type="button"
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={() => handleBannerClick(banner)}
+                      className={`group inline-flex items-center gap-2.5 pl-6 pr-5 py-3 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] shadow-[0_10px_24px_-12px_rgba(28,24,20,0.6)] hover:shadow-[0_14px_28px_-12px_rgba(28,24,20,0.7)] transition-all cursor-pointer ${
+                        isDark
+                          ? "bg-[#C59B27] hover:bg-[#D4AB3A] text-[#28050B]"
+                          : "bg-[#1C1814] hover:bg-[#9E7518] text-white"
+                      }`}
+                    >
+                      <span>{banner.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                    </button>
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide ${
+                        isDark ? "text-[#F2DFBA]/80" : "text-[#5C5046]"
+                      }`}
+                    >
+                      <ShieldCheck
+                        className={`w-3.5 h-3.5 ${isDark ? "text-[#E8C882]" : "text-[#8A6212]"}`}
+                        strokeWidth={1.75}
+                      />
+                      BIS Hallmarked
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

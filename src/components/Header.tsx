@@ -430,86 +430,92 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
               <div className="w-full bg-white/98 backdrop-blur-2xl border border-[#E8DAC2] rounded-2xl shadow-2xl p-6 sm:p-8 animate-in fade-in zoom-in-98 duration-150">
                 <div className="grid grid-cols-12 gap-6 items-stretch">
                   {/* Column 1: Collections & Precious Metals (3 cols) */}
-                  <div className="col-span-3 border-r border-stone-100 pr-5">
-                    <h4 className="text-[11px] uppercase tracking-[0.25em] text-stone-400 font-serif font-semibold mb-3.5 pb-2 border-b border-stone-100 flex items-center justify-between">
-                      <span>Collection</span>
-                      <span className="text-[11px] text-[#C59B27] font-serif lowercase italic tracking-normal">
-                        fine metal
-                      </span>
-                    </h4>
-                    <ul className="space-y-1.5">
-                      {MEGA_COLLECTIONS.map((cat) => {
-                        const isActive = hoveredCategory === cat.id;
-                        return (
-                          <li key={cat.id}>
-                            <button
-                              type="button"
-                              onMouseEnter={() => setHoveredCategory(cat.id)}
-                              onClick={() =>
-                                handleCategorySelect(cat.id, "All")
-                              }
-                              className={`w-full text-left px-3.5 py-2 rounded-full text-xs transition-all flex items-center justify-between cursor-pointer ${
-                                isActive
-                                  ? "bg-[#FAF5EE] text-[#9A1E2E] font-bold shadow-2xs"
-                                  : "text-stone-700 hover:text-[#9A1E2E] hover:bg-stone-50 font-medium"
-                              }`}
-                            >
-                              <span>{cat.label}</span>
-                              <ArrowRight
-                                className={`w-3.5 h-3.5 transition-opacity ${
+                  <div className="col-span-3 border-r border-stone-100 pr-5 relative min-h-[300px]">
+                    <div className="absolute inset-0 pr-5 flex flex-col">
+                      <h4 className="shrink-0 text-[11px] uppercase tracking-[0.25em] text-stone-400 font-serif font-semibold mb-3.5 pb-2 border-b border-stone-100 flex items-center justify-between">
+                        <span>Collection</span>
+                        <span className="text-[11px] text-[#C59B27] font-serif lowercase italic tracking-normal">
+                          fine metal
+                        </span>
+                      </h4>
+                      <ul className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar pb-6 space-y-1.5 [mask-image:linear-gradient(to_bottom,black_85%,transparent)]">
+                        {MEGA_COLLECTIONS.map((cat) => {
+                          const isActive = hoveredCategory === cat.id;
+                          return (
+                            <li key={cat.id}>
+                              <button
+                                type="button"
+                                onMouseEnter={() => setHoveredCategory(cat.id)}
+                                onClick={() =>
+                                  handleCategorySelect(cat.id, "All")
+                                }
+                                className={`w-full text-left px-3.5 py-2 rounded-full text-xs transition-all flex items-center justify-between cursor-pointer ${
                                   isActive
-                                    ? "opacity-100 text-[#9A1E2E]"
-                                    : "opacity-0"
+                                    ? "bg-[#FAF5EE] text-[#9A1E2E] font-bold shadow-2xs"
+                                    : "text-stone-700 hover:text-[#9A1E2E] hover:bg-stone-50 font-medium"
                                 }`}
-                              />
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                              >
+                                <span>{cat.label}</span>
+                                <ArrowRight
+                                  className={`w-3.5 h-3.5 transition-opacity ${
+                                    isActive
+                                      ? "opacity-100 text-[#9A1E2E]"
+                                      : "opacity-0"
+                                  }`}
+                                />
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
                   </div>
 
                   {/* Column 2: Jewellery Category Types (3 cols) */}
-                  <div className="col-span-3 border-r border-stone-100 pr-5">
-                    <h4 className="text-[14px] font-serif font-semibold text-[#8B1419] mb-3.5 pb-2 border-b border-stone-100 flex items-center justify-between">
-                      <span>Jewellery Type</span>
-                      <span className="text-[10px] text-stone-400 font-sans font-normal uppercase tracking-[0.2em]">
-                        Catalogue
-                      </span>
-                    </h4>
-                    <ul className="space-y-1">
-                      {SUB_PRODUCTS_LIST.map((sub) => {
-                        const isActive = hoveredSubProduct === sub.id;
-                        return (
-                          <li key={sub.id}>
-                            <button
-                              type="button"
-                              onMouseEnter={() => setHoveredSubProduct(sub.id)}
-                              onClick={() =>
-                                handleCategorySelect(
-                                  hoveredCategory || "All",
-                                  sub.id,
-                                )
-                              }
-                              className={`w-full text-left px-3.5 py-1.5 rounded-full text-xs transition-all flex items-center justify-between cursor-pointer ${
-                                isActive
-                                  ? "bg-[#FAF0F2] text-[#9A1E2E] font-bold shadow-2xs"
-                                  : "text-stone-700 hover:text-[#9A1E2E] hover:bg-stone-50 font-medium"
-                              }`}
-                            >
-                              <span>{sub.label}</span>
-                              <ArrowRight
-                                className={`w-3.5 h-3.5 transition-opacity ${
+                  <div className="col-span-3 border-r border-stone-100 pr-5 relative min-h-[300px]">
+                    <div className="absolute inset-0 pr-5 flex flex-col">
+                      <h4 className="shrink-0 text-[14px] font-serif font-semibold text-[#8B1419] mb-3.5 pb-2 border-b border-stone-100 flex items-center justify-between">
+                        <span>Jewellery Type</span>
+                        <span className="text-[10px] text-stone-400 font-sans font-normal uppercase tracking-[0.2em]">
+                          Catalogue
+                        </span>
+                      </h4>
+                      <ul className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar pb-6 space-y-1 [mask-image:linear-gradient(to_bottom,black_85%,transparent)]">
+                        {SUB_PRODUCTS_LIST.map((sub) => {
+                          const isActive = hoveredSubProduct === sub.id;
+                          return (
+                            <li key={sub.id}>
+                              <button
+                                type="button"
+                                onMouseEnter={() =>
+                                  setHoveredSubProduct(sub.id)
+                                }
+                                onClick={() =>
+                                  handleCategorySelect(
+                                    hoveredCategory || "All",
+                                    sub.id,
+                                  )
+                                }
+                                className={`w-full text-left px-3.5 py-1.5 rounded-full text-xs transition-all flex items-center justify-between cursor-pointer ${
                                   isActive
-                                    ? "opacity-100 text-[#9A1E2E]"
-                                    : "opacity-0"
+                                    ? "bg-[#FAF0F2] text-[#9A1E2E] font-bold shadow-2xs"
+                                    : "text-stone-700 hover:text-[#9A1E2E] hover:bg-stone-50 font-medium"
                                 }`}
-                              />
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                              >
+                                <span>{sub.label}</span>
+                                <ArrowRight
+                                  className={`w-3.5 h-3.5 transition-opacity ${
+                                    isActive
+                                      ? "opacity-100 text-[#9A1E2E]"
+                                      : "opacity-0"
+                                  }`}
+                                />
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
                   </div>
 
                   {/* Column 3 (Right Side): Featured Creation & Little Luxuries On Sale Banner (6 cols) */}
