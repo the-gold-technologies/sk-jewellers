@@ -20,7 +20,6 @@ export default function Home() {
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(
     null,
   );
-  const currency: "INR" | "USD" = "INR";
 
   const scrollToExplorer = () => {
     const el = document.getElementById("product-explorer");
@@ -64,7 +63,6 @@ export default function Home() {
         onSelectCategory={setSelectedCategory}
         onSelectSubProduct={handleSelectSubProduct}
         onQuickView={(p) => setQuickViewProduct(p)}
-        currency={currency}
       />
 
       {/* 6. Heritage, BIS Hallmark & Craftsmanship Story */}
@@ -86,7 +84,6 @@ export default function Home() {
       <QuickViewModal
         product={quickViewProduct}
         onClose={() => setQuickViewProduct(null)}
-        currency={currency}
       />
     </main>
   );

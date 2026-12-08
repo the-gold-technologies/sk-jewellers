@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Eye, MessageCircle, ArrowRight } from "lucide-react";
-import { CategoryInfo, Product } from "@/data/jewelleryData";
+import { CategoryInfo, Product, getWhatsAppLink } from "@/data/jewelleryData";
 import { QuickViewModal } from "@/components/QuickViewModal";
 
 interface CategoryCollectionViewProps {
@@ -36,7 +36,7 @@ export const CategoryCollectionView: React.FC<CategoryCollectionViewProps> = ({
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <a
-                href="https://wa.me/919876500000"
+                href={getWhatsAppLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-7 py-3 bg-[#9A1E2E] hover:bg-[#7F1825] text-white text-xs font-semibold tracking-[0.18em] uppercase transition-colors shadow-xs cursor-pointer"
@@ -89,28 +89,22 @@ export const CategoryCollectionView: React.FC<CategoryCollectionViewProps> = ({
                     <h2 className="font-serif text-lg sm:text-xl font-normal text-[#1A1A1A] group-hover:text-[#9E7518] transition-colors line-clamp-1">
                       {product.shortName || product.name}
                     </h2>
-                    <div className="flex items-center justify-center gap-2 mt-1.5">
-                      <span className="text-sm sm:text-base font-semibold text-[#1A1A1A]">
-                        ₹{product.price.toLocaleString("en-IN")}
-                      </span>
-                      {product.originalPrice > product.price && (
-                        <span className="text-xs text-stone-400 line-through">
-                          ₹{product.originalPrice.toLocaleString("en-IN")}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[10px] text-stone-400 uppercase tracking-widest font-medium block mt-1">
+                    <span className="text-[10px] text-stone-400 uppercase tracking-widest font-medium block mt-1.5">
                       {product.purity}
                     </span>
                   </div>
 
                   <div className="w-full pt-3 mt-3 border-t border-stone-100 flex items-center justify-center">
-                    <span className="text-xs sm:text-[13px] font-medium tracking-wide text-stone-800 group-hover:text-[#9E7518] inline-flex items-center gap-1.5 transition-colors">
-                      <span>Explore Now</span>
-                      <span className="group-hover:translate-x-1.5 transition-transform duration-300">
-                        →
-                      </span>
-                    </span>
+                    <a
+                      href={getWhatsAppLink(product.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-xs sm:text-[13px] font-medium tracking-wide text-[#1E7B45] hover:text-[#145C33] inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      <span>Contact Us on WhatsApp</span>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -122,7 +116,6 @@ export const CategoryCollectionView: React.FC<CategoryCollectionViewProps> = ({
       <QuickViewModal
         product={quickViewProduct}
         onClose={() => setQuickViewProduct(null)}
-        currency="INR"
       />
     </section>
   );

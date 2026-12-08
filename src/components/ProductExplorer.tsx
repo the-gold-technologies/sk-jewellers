@@ -2,11 +2,20 @@
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import Image from "next/image";
-import { Eye, Search, Check, RotateCcw, X, ChevronDown } from "lucide-react";
+import {
+  Eye,
+  Search,
+  Check,
+  RotateCcw,
+  X,
+  ChevronDown,
+  MessageCircle,
+} from "lucide-react";
 import {
   Product,
   PRODUCTS_DATA,
-  SUB_PRODUCTS_LIST,
+  getSubProductsForCategory,
+  getWhatsAppLink,
 } from "@/data/jewelleryData";
 
 interface ProductExplorerProps {
@@ -15,7 +24,6 @@ interface ProductExplorerProps {
   onSelectCategory: (cat: string) => void;
   onSelectSubProduct: (sub: string) => void;
   onQuickView: (product: Product) => void;
-  currency: "INR" | "USD";
 }
 
 const CATEGORY_TABS = [
@@ -31,13 +39,11 @@ const CATEGORY_TABS = [
   { id: "Bullion", label: "Gold & Silver Bullion" },
 ];
 
-const SORT_OPTIONS: {
-  id: "featured" | "price-asc" | "price-desc" | "rating";
-  label: string;
-}[] = [
+type SortId = "featured" | "name" | "rating";
+
+const SORT_OPTIONS: { id: SortId; label: string }[] = [
   { id: "featured", label: "Featured" },
-  { id: "price-asc", label: "Price: Low to High" },
-  { id: "price-desc", label: "Price: High to Low" },
+  { id: "name", label: "Name: A to Z" },
   { id: "rating", label: "Top Rated" },
 ];
 
@@ -47,12 +53,9 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
   onSelectCategory,
   onSelectSubProduct,
   onQuickView,
-  currency,
 }) => {
   const [searchFilter, setSearchFilter] = useState("");
-  const [sortBy, setSortBy] = useState<
-    "featured" | "price-asc" | "price-desc" | "rating"
-  >("featured");
+  const [sortBy, setSortBy] = useState<SortId>("featured");
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isSubProductOpen, setIsSubProductOpen] = useState(false);
   const [isSortOpen, setIsSortOpen] = useState(false);
@@ -101,20 +104,14 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
 
       return matchCategory && matchSub && matchSearch;
     }).sort((a, b) => {
-      if (sortBy === "price-asc") return a.price - b.price;
-      if (sortBy === "price-desc") return b.price - a.price;
-      if (sortBy === "rating") return b.rating - a.rating;
+      if (sortBy === "name")
+        return (a.shortName || a.name).localeCompare(b.shortName || b.name);
+      if (sortBy === "rating") return (b.rating ?? 0) - (a.rating ?? 0);
       return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
     });
   }, [selectedCategory, selectedSubProduct, searchFilter, sortBy]);
 
-  const formatPrice = (priceInINR: number) => {
-    if (currency === "USD") {
-      const usdPrice = Math.round(priceInINR / 84);
-      return `$${usdPrice.toLocaleString("en-US")}`;
-    }
-    return `₹${priceInINR.toLocaleString("en-IN")}`;
-  };
+  const activeSubProductsList = getSubProductsForCategory(selectedCategory);
 
   const hasActiveFilters =
     selectedCategory !== "All" ||
@@ -200,6 +197,7 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                           type="button"
                           onClick={() => {
                             onSelectCategory(tab.id);
+                            onSelectSubProduct("All");
                             setIsCategoryOpen(false);
                           }}
                           className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${
@@ -234,8 +232,9 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                     Type:
                   </span>
                   <span className="font-medium text-stone-800">
-                    {SUB_PRODUCTS_LIST.find((s) => s.id === selectedSubProduct)
-                      ?.label || "All Items"}
+                    {activeSubProductsList.find(
+                      (s) => s.id === selectedSubProduct,
+                    )?.label || "All Items"}
                   </span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-[#9E7518] transition-transform duration-200 ${
@@ -249,7 +248,7 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                     <div className="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-stone-100">
                       Jewellery Category
                     </div>
-                    {SUB_PRODUCTS_LIST.map((sub) => {
+                    {activeSubProductsList.map((sub) => {
                       const isSelected = selectedSubProduct === sub.id;
                       return (
                         <button
@@ -381,7 +380,7 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a
-                href="https://wa.me/919876500000"
+                href={getWhatsAppLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-[#9A1E2E] text-white text-xs px-6 py-2.5 rounded-full font-medium hover:bg-[#801420] transition-colors cursor-pointer"
@@ -441,31 +440,23 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                         {product.shortName || product.name}
                       </h3>
 
-                      {/* Price & Purity */}
-                      <div className="flex items-center justify-center gap-2 mt-1.5">
-                        <span className="text-sm sm:text-base font-semibold text-[#1A1A1A]">
-                          {formatPrice(product.price)}
-                        </span>
-                        {product.originalPrice > product.price && (
-                          <span className="text-xs text-stone-400 line-through">
-                            {formatPrice(product.originalPrice)}
-                          </span>
-                        )}
-                      </div>
-
-                      <span className="text-[10px] text-stone-400 uppercase tracking-widest font-medium block mt-1">
+                      <span className="text-[10px] text-stone-400 uppercase tracking-widest font-medium block mt-1.5">
                         {product.purity}
                       </span>
                     </div>
 
-                    {/* Centered 'Explore Now →' */}
+                    {/* Contact Us on WhatsApp (replaces price & Explore Now) */}
                     <div className="w-full pt-3 mt-3 border-t border-stone-100 flex items-center justify-center relative">
-                      <span className="group/link text-xs sm:text-[13px] font-medium tracking-wide text-stone-800 group-hover:text-[#9E7518] inline-flex items-center gap-1.5 transition-colors">
-                        <span>Explore Now</span>
-                        <span className="group-hover:translate-x-1.5 transition-transform duration-300">
-                          →
-                        </span>
-                      </span>
+                      <a
+                        href={getWhatsAppLink(product.name)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-xs sm:text-[13px] font-medium tracking-wide text-[#1E7B45] hover:text-[#145C33] inline-flex items-center gap-1.5 transition-colors"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        <span>Contact Us on WhatsApp</span>
+                      </a>
                     </div>
                   </div>
                 </div>

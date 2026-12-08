@@ -28,8 +28,8 @@ interface HeroBanner {
 const HERO_BANNERS: HeroBanner[] = [
   {
     id: "made-for-you",
-    image: "/images/heart-pendant.jpg",
-    alt: "Pave diamond heart pendant on a gold chain",
+    image: "/images/luxora-hero.jpg",
+    alt: "Woman wearing a gold chain necklace with a pave diamond drop pendant, chandelier earrings and stacked rings",
     kicker: "Timeless Beauty,",
     title: "Made Just",
     highlight: "For You",
@@ -37,8 +37,9 @@ const HERO_BANNERS: HeroBanner[] = [
       "BIS hallmarked gold and sterling silver, handcrafted for every precious moment.",
     cta: "Shop Collection",
     tone: "light",
-    panel: "#C4AE93",
-    objectPosition: "object-center",
+    // Sampled edge is #9B8566; lightened so the dark copy stays legible
+    panel: "#C2AF8E",
+    objectPosition: "object-[60%_center]",
   },
   {
     id: "muhurat-bridal",

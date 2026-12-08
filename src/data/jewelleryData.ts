@@ -9,29 +9,38 @@ export type CategoryId =
   | "HealingCrystals"
   | "Bullion";
 
+export type SubProductId =
+  | "Ring"
+  | "Anklet"
+  | "Idols"
+  | "Earrings"
+  | "Necklaces"
+  | "Pendants"
+  | "Chains"
+  | "Utensils"
+  | "Bangles"
+  | "PoojaArticles"
+  | "Bracelets"
+  | "Gemstones"
+  | "Bars"
+  | "Coins";
+
 export interface Product {
   id: string;
   name: string;
   shortName?: string;
   category: CategoryId;
-  subProduct:
-    | "Ring"
-    | "Anklet"
-    | "Idols"
-    | "Earrings"
-    | "Necklaces"
-    | "Utensils"
-    | "Bangles";
-  price: number;
-  originalPrice: number;
-  rating: number;
-  reviewsCount: number;
+  subProduct: SubProductId;
+  rating?: number;
+  reviewsCount?: number;
   image: string;
-  secondaryImage: string;
+  secondaryImage?: string;
   tag?: string;
   purity: string;
   weight: string;
   description: string;
+  /** Shown in the Quick View spec table; defaults to BIS HUID for gold. */
+  certification?: string;
   inStock: boolean;
   featured?: boolean;
 }
@@ -43,10 +52,28 @@ export interface CategoryInfo {
   tagline: string;
   description: string;
   image: string;
-  subProducts: string[];
+  subProducts: SubProductId[];
+  /** Per-category label overrides, e.g. "Necklaces (On Customisation)". */
+  subProductLabels?: Partial<Record<SubProductId, string>>;
   bannerHighlight: string;
   purityBadge: string;
 }
+
+// TODO: replace with the store's real WhatsApp number and social handles.
+export const WHATSAPP_NUMBER = "919876500000";
+export const SOCIAL_LINKS = {
+  facebook: "https://facebook.com",
+  instagram: "https://instagram.com",
+  whatsapp: `https://wa.me/${WHATSAPP_NUMBER}`,
+};
+
+/** WhatsApp chat link, optionally pre-filled with an enquiry about a product. */
+export const getWhatsAppLink = (productName?: string) => {
+  const text = productName
+    ? `Hello SK Jewellers, I would like to know more about: ${productName}`
+    : "Hello SK Jewellers, I would like to enquire about your collection.";
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+};
 
 export const CATEGORIES_DATA: CategoryInfo[] = [
   {
@@ -56,15 +83,19 @@ export const CATEGORIES_DATA: CategoryInfo[] = [
     tagline: "Timeless 22K & 18K Hallmarked Elegance",
     description:
       "Impeccably crafted yellow, rose, and antique gold treasures certified with authentic BIS hallmark for everlasting radiance.",
-    image: "/images/gold-payal.jpg",
+    image: "/images/category-gold.jpg",
     subProducts: [
+      "Pendants",
       "Ring",
       "Earrings",
+      "Chains",
       "Necklaces",
       "Bangles",
-      "Anklet",
-      "Idols",
     ],
+    subProductLabels: {
+      Necklaces: "Necklaces (On Customisation)",
+      Bangles: "Bangles & Kadas (On Customisation)",
+    },
     bannerHighlight: "BIS 916 Hallmarked Pure Gold",
     purityBadge: "22K / 916 BIS Hallmark",
   },
@@ -75,8 +106,9 @@ export const CATEGORIES_DATA: CategoryInfo[] = [
     tagline: "925 Pure Sterling Silver Splendor",
     description:
       "Contemporary and traditional sterling silver masterpieces with tarnish-resistant rhodium finish, crafted for modern royalty.",
-    image: "/images/silver-drops.jpg",
+    image: "/images/category-silver.jpg",
     subProducts: [
+      "PoojaArticles",
       "Ring",
       "Anklet",
       "Earrings",
@@ -94,7 +126,7 @@ export const CATEGORIES_DATA: CategoryInfo[] = [
     tagline: "Micron Gold & Rhodium Finish Artifacts",
     description:
       "Premium anti-tarnish electroplated creations on royal brass with triple-layer 18K micron gold and platinum luster.",
-    image: "/images/electro-emerald-ring.jpg",
+    image: "/images/category-electroplated.jpg",
     subProducts: ["Ring", "Earrings", "Necklaces", "Bangles", "Anklet"],
     bannerHighlight: "Triple Micron 18K Gold Plated",
     purityBadge: "Micron Plated / Anti-Tarnish",
@@ -106,7 +138,7 @@ export const CATEGORIES_DATA: CategoryInfo[] = [
     tagline: "Sacred Silver & Royal Dinnerware",
     description:
       "Consecrated pure silver puja thalis, kalash, bowls, glasses, and ceremonial sets crafted to bring auspicious blessings to every home.",
-    image: "/images/silver-kalash.jpg",
+    image: "/images/category-utensils.jpg",
     subProducts: ["Utensils", "Idols"],
     bannerHighlight: "Pure 999 & 925 Silver Utensils",
     purityBadge: "99.9% / 92.5% Purity Certified",
@@ -118,7 +150,7 @@ export const CATEGORIES_DATA: CategoryInfo[] = [
     tagline: "Auspicious Silver & Gold Consecrated Idols",
     description:
       "Sculpted by generational temple artisans — Lord Ganesha, Goddess Lakshmi, and Bal Gopal in pure sterling silver and gold finish.",
-    image: "/images/silver-ganesha.jpg",
+    image: "/images/category-idols.jpg",
     subProducts: ["Idols", "Utensils"],
     bannerHighlight: "Temple Artisan Sculpted Idols",
     purityBadge: "Consecrated Sacred Purity",
@@ -143,9 +175,9 @@ export const CATEGORIES_DATA: CategoryInfo[] = [
     tagline: "Certified Precious & Semi-Precious Stones",
     description:
       "Certified precious and semi-precious gemstones, chosen for colour, clarity and character.",
-    // TODO: Replace with client-supplied Gemstones photography
-    image: "/images/electro-emerald-ring.jpg",
-    subProducts: ["Ring", "Necklaces", "Earrings"],
+    // TODO: Replace generic illustrations with client-supplied photography
+    image: "/images/generic/gem-ruby.jpg",
+    subProducts: ["Gemstones"],
     bannerHighlight: "Lab-Certified Natural Gemstones",
     purityBadge: "Certified Natural Origin",
   },
@@ -153,12 +185,12 @@ export const CATEGORIES_DATA: CategoryInfo[] = [
     id: "HealingCrystals",
     slug: "healing-crystals",
     name: "Healing Crystals",
-    tagline: "Natural Crystals & Crystal Décor",
+    tagline: "Natural Healing Crystal Bracelets",
     description:
-      "Natural crystals and crystal décor, picked for their beauty and energy.",
-    // TODO: Replace with client-supplied Healing Crystals photography
-    image: "/images/silver-solitaire-ring.jpg",
-    subProducts: [],
+      "Natural healing crystal bracelets — Citrine, Amethyst, Pyrite and more — picked for their beauty and energy.",
+    // TODO: Replace generic illustrations with client-supplied photography
+    image: "/images/products/crystal-amethyst.jpg",
+    subProducts: ["Bracelets"],
     bannerHighlight: "Hand-Selected Natural Crystals",
     purityBadge: "100% Natural Mineral",
   },
@@ -167,25 +199,61 @@ export const CATEGORIES_DATA: CategoryInfo[] = [
     slug: "gold-silver-bullion",
     name: "Gold & Silver Bullion",
     tagline: "Trusted Gold & Silver Coins and Bars",
-    description: "Gold and silver coins and bars from a trusted name.",
-    // TODO: Replace with client-supplied Gold & Silver Bullion photography
-    image: "/images/gold-chowki.jpg",
-    subProducts: [],
-    bannerHighlight: "24K 999.9 Gold & 999 Silver Bullion",
-    purityBadge: "999.9 / 999 Certified Bullion",
+    description:
+      "MMTC and ACPL gold and silver coins and bars, plus bank-cut gold and silver bullion.",
+    // TODO: Replace generic illustrations with client-supplied photography
+    image: "/images/generic/bullion-mmtc-gold-bar.jpg",
+    subProducts: ["Bars", "Coins"],
+    bannerHighlight: "999.9 / 995 Gold & 999.9 / 999 Silver Bullion",
+    purityBadge: "Certified Bullion",
   },
 ];
 
-export const SUB_PRODUCTS_LIST = [
-  { id: "All", label: "All Items", icon: "Sparkles" },
-  { id: "Ring", label: "Rings", icon: "CircleDot" },
-  { id: "Anklet", label: "Anklets (Payal)", icon: "Footprints" },
-  { id: "Idols", label: "Divine Idols", icon: "Crown" },
-  { id: "Earrings", label: "Earrings", icon: "Gem" },
-  { id: "Necklaces", label: "Necklaces & Pendants", icon: "Ribbon" },
-  { id: "Utensils", label: "Puja Utensils", icon: "Utensils" },
-  { id: "Bangles", label: "Bangles & Kadas", icon: "Circle" },
-] as const;
+const SUB_PRODUCT_LABELS: Record<SubProductId, string> = {
+  Ring: "Rings",
+  Anklet: "Anklets (Payal)",
+  Idols: "Divine Idols",
+  Earrings: "Earrings",
+  Necklaces: "Necklaces",
+  Pendants: "Pendants",
+  Chains: "Chains",
+  Utensils: "Puja Utensils",
+  Bangles: "Bangles & Kadas",
+  PoojaArticles: "Pooja Articles",
+  Bracelets: "Crystal Bracelets",
+  Gemstones: "Gemstones (Ratna)",
+  Bars: "Bars",
+  Coins: "Coins",
+};
+
+export interface SubProductOption {
+  id: SubProductId | "All";
+  label: string;
+}
+
+/** Sub-product filter options for a category ("All" lists every type in use). */
+export const getSubProductsForCategory = (
+  categoryId: string,
+): SubProductOption[] => {
+  const category = CATEGORIES_DATA.find((c) => c.id === categoryId);
+  const ids: SubProductId[] = category
+    ? category.subProducts
+    : Array.from(new Set(CATEGORIES_DATA.flatMap((c) => c.subProducts)));
+  return [
+    { id: "All", label: "All Items" },
+    ...ids.map((id) => ({
+      id,
+      label: category?.subProductLabels?.[id] ?? SUB_PRODUCT_LABELS[id],
+    })),
+  ];
+};
+
+export const getCategoryName = (categoryId: string) =>
+  CATEGORIES_DATA.find((c) => c.id === categoryId)?.name ?? categoryId;
+
+export const getSubProductLabel = (categoryId: string, subId: string) =>
+  getSubProductsForCategory(categoryId).find((s) => s.id === subId)?.label ??
+  subId;
 
 export const PRODUCTS_DATA: Product[] = [
   // --- GOLD CATEGORY ---
@@ -194,9 +262,7 @@ export const PRODUCTS_DATA: Product[] = [
     name: "Eternal Heart Diamond Gold Pendant",
     shortName: "Eternal Heart Pendant",
     category: "Gold",
-    subProduct: "Necklaces",
-    price: 36500,
-    originalPrice: 42000,
+    subProduct: "Pendants",
     rating: 5.0,
     reviewsCount: 156,
     image: "/images/heart-pendant.jpg",
@@ -215,8 +281,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Aura Stackable Rings",
     category: "Gold",
     subProduct: "Ring",
-    price: 48500,
-    originalPrice: 56000,
     rating: 4.9,
     reviewsCount: 128,
     image: "/images/rings-stack.jpg",
@@ -230,53 +294,11 @@ export const PRODUCTS_DATA: Product[] = [
     featured: true,
   },
   {
-    id: "gold-anklet-1",
-    name: "Ghungroo Royal 22K Gold Anklet (Payal)",
-    shortName: "Ghungroo Royal Anklet",
-    category: "Gold",
-    subProduct: "Anklet",
-    price: 64200,
-    originalPrice: 72000,
-    rating: 4.8,
-    reviewsCount: 94,
-    image: "/images/gold-payal.jpg",
-    secondaryImage: "/images/category-gold.jpg",
-    tag: "Bridal Pick",
-    purity: "22K (916 BIS Hallmarked)",
-    weight: "8.80 grams",
-    description:
-      "Traditional Indian bride bridal payal with gentle musical bells and delicate handcrafted filigree chains.",
-    inStock: true,
-    featured: true,
-  },
-  {
-    id: "gold-idols-1",
-    name: "24K Gold Lakshmi-Ganesh Divine Chowki",
-    shortName: "Lakshmi-Ganesh Chowki",
-    category: "Gold",
-    subProduct: "Idols",
-    price: 112000,
-    originalPrice: 128000,
-    rating: 5.0,
-    reviewsCount: 62,
-    image: "/images/gold-chowki.jpg",
-    secondaryImage: "/images/category-idols.jpg",
-    tag: "Auspicious Festive",
-    purity: "24K Gold Plated on 925 Pure Silver Core",
-    weight: "32.0 grams",
-    description:
-      "Sacred consecration for Diwali, Griha Pravesh, and home temple shrine featuring intricately detailed Laxmi-Ganesha blessings.",
-    inStock: true,
-    featured: true,
-  },
-  {
     id: "gold-earring-1",
     name: "Padmavati Royal Gold Jhumkas",
     shortName: "Padmavati Royal Jhumkas",
     category: "Gold",
     subProduct: "Earrings",
-    price: 86500,
-    originalPrice: 98000,
     rating: 4.9,
     reviewsCount: 215,
     image: "/images/gold-jhumkas.jpg",
@@ -295,8 +317,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Temple Polki Choker",
     category: "Gold",
     subProduct: "Necklaces",
-    price: 245000,
-    originalPrice: 275000,
     rating: 5.0,
     reviewsCount: 88,
     image: "/images/gold-choker.jpg",
@@ -315,8 +335,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Nizam Antique Kada",
     category: "Gold",
     subProduct: "Bangles",
-    price: 135000,
-    originalPrice: 152000,
     rating: 4.9,
     reviewsCount: 76,
     image: "/images/gold-kada.jpg",
@@ -329,15 +347,147 @@ export const PRODUCTS_DATA: Product[] = [
     inStock: true,
   },
 
+  {
+    id: "gold-chain-1",
+    name: "Classic 22K Gold Rope Chain",
+    shortName: "Classic Gold Chain",
+    category: "Gold",
+    subProduct: "Chains",
+    image: "/images/products/gold-chain.jpg",
+    tag: "Everyday Essential",
+    purity: "22K (916 BIS Hallmarked)",
+    weight: "Available in multiple weights & lengths",
+    description:
+      "Everyday 22K gold chain with a smooth, durable link — wear it on its own or with your favourite pendant.",
+    inStock: true,
+  },
+
   // --- SILVER CATEGORY ---
+  {
+    id: "silver-pooja-fish",
+    name: "Pure Silver Fish (Matsya) for Pooja",
+    shortName: "Silver Fish (Matsya)",
+    category: "Silver",
+    subProduct: "PoojaArticles",
+    image: "/images/products/silver-fish.jpg",
+    tag: "Vastu & Prosperity",
+    purity: "999 Fine / 925 Sterling Silver",
+    weight: "Available in multiple sizes",
+    description:
+      "Auspicious silver fish for pooja, vastu and gifting — a symbol of prosperity and good fortune.",
+    certification: "Hallmarked Pure Silver",
+    inStock: true,
+    featured: true,
+  },
+  {
+    id: "silver-pooja-tortoise",
+    name: "Pure Silver Tortoise (Kachhua)",
+    shortName: "Silver Tortoise (Kachhua)",
+    category: "Silver",
+    subProduct: "PoojaArticles",
+    image: "/images/products/silver-tortoise.jpg",
+    tag: "Vastu Favourite",
+    purity: "999 Fine / 925 Sterling Silver",
+    weight: "Available in multiple sizes",
+    description:
+      "Finely detailed silver tortoise for the home temple and vastu — believed to bring stability and long life.",
+    certification: "Hallmarked Pure Silver",
+    inStock: true,
+    featured: true,
+  },
+  {
+    id: "silver-pooja-gada",
+    name: "Pure Silver Hanuman Gada",
+    shortName: "Hanuman Gada",
+    category: "Silver",
+    subProduct: "PoojaArticles",
+    image: "/images/products/silver-hanuman-gada.jpg",
+    purity: "999 Fine / 925 Sterling Silver",
+    weight: "Available in multiple sizes",
+    description:
+      "Silver gada offering for Lord Hanuman, ideal for Tuesday and Saturday pooja and temple offerings.",
+    certification: "Hallmarked Pure Silver",
+    inStock: true,
+  },
+  {
+    id: "silver-pooja-laxmi-charan",
+    name: "Pure Silver Laxmi Charan (Paduka)",
+    shortName: "Laxmi Charan",
+    category: "Silver",
+    subProduct: "PoojaArticles",
+    image: "/images/products/silver-laxmi-charan.jpg",
+    tag: "Diwali Special",
+    purity: "999 Fine / 925 Sterling Silver",
+    weight: "Available in multiple sizes",
+    description:
+      "Goddess Lakshmi's sacred footprints in pure silver — place at the entrance or home temple to welcome prosperity.",
+    certification: "Hallmarked Pure Silver",
+    inStock: true,
+  },
+  {
+    id: "silver-pooja-khadau-ram",
+    name: "Pure Silver Khadau — Shri Ram",
+    shortName: "Shri Ram Khadau",
+    category: "Silver",
+    subProduct: "PoojaArticles",
+    image: "/images/products/silver-khadau.jpg",
+    purity: "999 Fine / 925 Sterling Silver",
+    weight: "Available in multiple sizes",
+    description:
+      "Traditional silver khadau (charan paduka) of Shri Ram for the home mandir and pooja.",
+    certification: "Hallmarked Pure Silver",
+    inStock: true,
+  },
+  {
+    id: "silver-pooja-khadau-vishnu",
+    name: "Pure Silver Khadau — Bhagwan Vishnu",
+    shortName: "Bhagwan Vishnu Khadau",
+    category: "Silver",
+    subProduct: "PoojaArticles",
+    image: "/images/products/silver-khadau.jpg",
+    purity: "999 Fine / 925 Sterling Silver",
+    weight: "Available in multiple sizes",
+    description:
+      "Silver khadau of Bhagwan Vishnu with gold-toned accents, for daily pooja and auspicious occasions.",
+    certification: "Hallmarked Pure Silver",
+    inStock: true,
+  },
+  {
+    id: "silver-pooja-box",
+    name: "Engraved Pure Silver Box (Dibbi)",
+    shortName: "Silver Box (Dibbi)",
+    category: "Silver",
+    subProduct: "PoojaArticles",
+    image: "/images/products/silver-box.jpg",
+    tag: "Gift Favourite",
+    purity: "999 Fine / 925 Sterling Silver",
+    weight: "Available in multiple sizes",
+    description:
+      "Engraved round silver box for keeping pooja essentials, dry fruits or as a keepsake gift.",
+    certification: "Hallmarked Pure Silver",
+    inStock: true,
+  },
+  {
+    id: "silver-pooja-sindoor-box",
+    name: "Pure Silver Sindoor Box (Sindoor Dani)",
+    shortName: "Silver Sindoor Box",
+    category: "Silver",
+    subProduct: "PoojaArticles",
+    image: "/images/products/silver-sindoor-box.jpg",
+    tag: "Bridal Gifting",
+    purity: "999 Fine / 925 Sterling Silver",
+    weight: "Available in multiple sizes",
+    description:
+      "Traditional silver sindoor dani — a cherished gift for weddings, Karva Chauth and festive occasions.",
+    certification: "Hallmarked Pure Silver",
+    inStock: true,
+  },
   {
     id: "silver-ring-1",
     name: "Eternal Sparkle 925 Silver Solitaire Ring",
     shortName: "Eternal Sparkle Ring",
     category: "Silver",
     subProduct: "Ring",
-    price: 3499,
-    originalPrice: 4999,
     rating: 4.8,
     reviewsCount: 142,
     image: "/images/silver-solitaire-ring.jpg",
@@ -356,8 +506,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Chandrika Oxidized Payal",
     category: "Silver",
     subProduct: "Anklet",
-    price: 6899,
-    originalPrice: 8999,
     rating: 4.9,
     reviewsCount: 198,
     image: "/images/silver-payal.jpg",
@@ -376,8 +524,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Bal Gopal Idol",
     category: "Silver",
     subProduct: "Idols",
-    price: 18500,
-    originalPrice: 22000,
     rating: 5.0,
     reviewsCount: 114,
     image: "/images/silver-bal-gopal.jpg",
@@ -396,8 +542,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Chandrika Filigree Jhumkas",
     category: "Silver",
     subProduct: "Earrings",
-    price: 4299,
-    originalPrice: 5800,
     rating: 4.7,
     reviewsCount: 92,
     image: "/images/silver-drops.jpg",
@@ -415,8 +559,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Aria Diamond Chain",
     category: "Silver",
     subProduct: "Necklaces",
-    price: 5499,
-    originalPrice: 7200,
     rating: 4.8,
     reviewsCount: 167,
     image: "/images/silver-chain-layer.jpg",
@@ -436,8 +578,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Imperial Emerald Ring",
     category: "Electroplated",
     subProduct: "Ring",
-    price: 1899,
-    originalPrice: 2899,
     rating: 4.7,
     reviewsCount: 84,
     image: "/images/electro-emerald-ring.jpg",
@@ -455,8 +595,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Celestial Hoop Earrings",
     category: "Electroplated",
     subProduct: "Earrings",
-    price: 2199,
-    originalPrice: 3299,
     rating: 4.9,
     reviewsCount: 230,
     image: "/images/electro-hoop-earrings.jpg",
@@ -475,8 +613,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Heart Luminary Pendant",
     category: "Electroplated",
     subProduct: "Necklaces",
-    price: 2499,
-    originalPrice: 3999,
     rating: 4.8,
     reviewsCount: 178,
     image: "/images/pendant-gift.jpg",
@@ -494,8 +630,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Dainty Starburst Anklet",
     category: "Electroplated",
     subProduct: "Anklet",
-    price: 1599,
-    originalPrice: 2499,
     rating: 4.6,
     reviewsCount: 65,
     image: "/images/electro-anklet.jpg",
@@ -515,8 +649,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Heritage Puja Thali",
     category: "Utensils",
     subProduct: "Utensils",
-    price: 78500,
-    originalPrice: 89000,
     rating: 5.0,
     reviewsCount: 89,
     image: "/images/silver-puja-thali.jpg",
@@ -535,8 +667,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Ayurvedic Silver Tumbler",
     category: "Utensils",
     subProduct: "Utensils",
-    price: 14200,
-    originalPrice: 16500,
     rating: 4.9,
     reviewsCount: 145,
     image: "/images/silver-tumbler.jpg",
@@ -555,8 +685,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Carved Mangal Kalash",
     category: "Utensils",
     subProduct: "Utensils",
-    price: 36000,
-    originalPrice: 42000,
     rating: 4.9,
     reviewsCount: 52,
     image: "/images/silver-kalash.jpg",
@@ -574,8 +702,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Annaprashan Bowl Set",
     category: "Utensils",
     subProduct: "Utensils",
-    price: 9800,
-    originalPrice: 11500,
     rating: 4.9,
     reviewsCount: 118,
     image: "/images/silver-bowl.jpg",
@@ -595,8 +721,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Vighnaharta Ganesha Idol",
     category: "Idols",
     subProduct: "Idols",
-    price: 24500,
-    originalPrice: 28500,
     rating: 5.0,
     reviewsCount: 204,
     image: "/images/silver-ganesha.jpg",
@@ -615,8 +739,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Radha Krishna Murti",
     category: "Idols",
     subProduct: "Idols",
-    price: 49000,
-    originalPrice: 58000,
     rating: 4.9,
     reviewsCount: 78,
     image: "/images/radha-krishna-murti.jpg",
@@ -634,8 +756,6 @@ export const PRODUCTS_DATA: Product[] = [
     shortName: "Dhanlaxmi Wealth Murti",
     category: "Idols",
     subProduct: "Idols",
-    price: 31500,
-    originalPrice: 36000,
     rating: 5.0,
     reviewsCount: 96,
     image: "/images/silver-lakshmi.jpg",
@@ -645,6 +765,411 @@ export const PRODUCTS_DATA: Product[] = [
     weight: "140.00 grams",
     description:
       "Shower of gold coins flowing from the divine hand, crafted according to Shilpa Shastra temple geometry.",
+    inStock: true,
+  },
+  {
+    id: "gold-idols-1",
+    name: "24K Gold Lakshmi-Ganesh Divine Chowki",
+    shortName: "Lakshmi-Ganesh Chowki",
+    category: "Idols",
+    subProduct: "Idols",
+    rating: 5.0,
+    reviewsCount: 62,
+    image: "/images/gold-chowki.jpg",
+    secondaryImage: "/images/category-idols.jpg",
+    tag: "Auspicious Festive",
+    purity: "24K Gold Plated on 925 Pure Silver Core",
+    weight: "32.0 grams",
+    description:
+      "Sacred consecration for Diwali, Griha Pravesh, and home temple shrine featuring intricately detailed Laxmi-Ganesha blessings.",
+    inStock: true,
+    featured: true,
+  },
+
+  // --- HEALING CRYSTALS ---
+  {
+    id: "crystal-citrine",
+    name: "Natural Citrine Healing Crystal Bracelet",
+    shortName: "Citrine Bracelet",
+    category: "HealingCrystals",
+    subProduct: "Bracelets",
+    image: "/images/products/crystal-citrine.jpg",
+    tag: "Bestseller",
+    purity: "Natural Citrine",
+    weight: "8 mm beads · stretchable",
+    description:
+      "Natural Citrine bead bracelet. Associated with abundance, success and positive energy.",
+    certification: "Natural stone, quality checked",
+    inStock: true,
+    featured: true,
+  },
+  {
+    id: "crystal-amethyst",
+    name: "Natural Amethyst Healing Crystal Bracelet",
+    shortName: "Amethyst Bracelet",
+    category: "HealingCrystals",
+    subProduct: "Bracelets",
+    image: "/images/products/crystal-amethyst.jpg",
+    tag: "Bestseller",
+    purity: "Natural Amethyst",
+    weight: "8 mm beads · stretchable",
+    description:
+      "Natural Amethyst bead bracelet. Associated with calm, clarity and restful sleep.",
+    certification: "Natural stone, quality checked",
+    inStock: true,
+    featured: true,
+  },
+  {
+    id: "crystal-pyrite",
+    name: "Natural Pyrite Healing Crystal Bracelet",
+    shortName: "Pyrite Bracelet",
+    category: "HealingCrystals",
+    subProduct: "Bracelets",
+    image: "/images/products/crystal-pyrite.jpg",
+    tag: "Wealth & Luck",
+    purity: "Natural Pyrite",
+    weight: "8 mm beads · stretchable",
+    description:
+      "Natural Pyrite bead bracelet. Popular as a stone of wealth, luck and protection.",
+    certification: "Natural stone, quality checked",
+    inStock: true,
+    featured: true,
+  },
+  {
+    id: "crystal-rose-quartz",
+    name: "Natural Rose Quartz Healing Crystal Bracelet",
+    shortName: "Rose Quartz Bracelet",
+    category: "HealingCrystals",
+    subProduct: "Bracelets",
+    image: "/images/products/crystal-rose-quartz.jpg",
+    purity: "Natural Rose Quartz",
+    weight: "8 mm beads · stretchable",
+    description:
+      "Natural Rose Quartz bead bracelet. The stone of love, compassion and emotional healing.",
+    certification: "Natural stone, quality checked",
+    inStock: true,
+  },
+  {
+    id: "crystal-tiger-eye",
+    name: "Natural Tiger Eye Healing Crystal Bracelet",
+    shortName: "Tiger Eye Bracelet",
+    category: "HealingCrystals",
+    subProduct: "Bracelets",
+    image: "/images/products/crystal-tiger-eye.jpg",
+    purity: "Natural Tiger Eye",
+    weight: "8 mm beads · stretchable",
+    description:
+      "Natural Tiger Eye bead bracelet. Associated with courage, confidence and focus.",
+    certification: "Natural stone, quality checked",
+    inStock: true,
+  },
+  {
+    id: "crystal-black-tourmaline",
+    name: "Natural Black Tourmaline Healing Crystal Bracelet",
+    shortName: "Black Tourmaline Bracelet",
+    category: "HealingCrystals",
+    subProduct: "Bracelets",
+    image: "/images/products/crystal-black-tourmaline.jpg",
+    purity: "Natural Black Tourmaline",
+    weight: "8 mm beads · stretchable",
+    description:
+      "Natural Black Tourmaline bead bracelet. A grounding stone traditionally used for protection from negativity.",
+    certification: "Natural stone, quality checked",
+    inStock: true,
+  },
+  {
+    id: "crystal-clear-quartz",
+    name: "Natural Clear Quartz Healing Crystal Bracelet",
+    shortName: "Clear Quartz Bracelet",
+    category: "HealingCrystals",
+    subProduct: "Bracelets",
+    image: "/images/products/crystal-clear-quartz.jpg",
+    purity: "Natural Clear Quartz",
+    weight: "8 mm beads · stretchable",
+    description:
+      "Natural Clear Quartz bead bracelet. Known as the 'master healer' for clarity and energy.",
+    certification: "Natural stone, quality checked",
+    inStock: true,
+  },
+  {
+    id: "crystal-green-aventurine",
+    name: "Natural Green Aventurine Healing Crystal Bracelet",
+    shortName: "Green Aventurine Bracelet",
+    category: "HealingCrystals",
+    subProduct: "Bracelets",
+    image: "/images/products/crystal-green-aventurine.jpg",
+    purity: "Natural Green Aventurine",
+    weight: "8 mm beads · stretchable",
+    description:
+      "Natural Green Aventurine bead bracelet. Associated with luck, opportunity and growth.",
+    certification: "Natural stone, quality checked",
+    inStock: true,
+  },
+  {
+    id: "crystal-lapis-lazuli",
+    name: "Natural Lapis Lazuli Healing Crystal Bracelet",
+    shortName: "Lapis Lazuli Bracelet",
+    category: "HealingCrystals",
+    subProduct: "Bracelets",
+    image: "/images/products/crystal-lapis-lazuli.jpg",
+    purity: "Natural Lapis Lazuli",
+    weight: "8 mm beads · stretchable",
+    description:
+      "Natural Lapis Lazuli bead bracelet. Associated with wisdom, truth and self-expression.",
+    certification: "Natural stone, quality checked",
+    inStock: true,
+  },
+  {
+    id: "crystal-seven-chakra",
+    name: "Natural 7 Chakra Healing Crystal Bracelet",
+    shortName: "7 Chakra Bracelet",
+    category: "HealingCrystals",
+    subProduct: "Bracelets",
+    image: "/images/products/crystal-seven-chakra.jpg",
+    tag: "Balance",
+    purity: "Natural 7 Chakra",
+    weight: "8 mm beads · stretchable",
+    description:
+      "Natural 7 Chakra bead bracelet. Seven stones for the seven chakras, for balance and harmony.",
+    certification: "Natural stone, quality checked",
+    inStock: true,
+  },
+
+  // --- GEMSTONES ---
+  {
+    id: "gem-ruby",
+    name: "Ruby (Manik)",
+    shortName: "Natural Ruby",
+    category: "Gemstones",
+    subProduct: "Gemstones",
+    image: "/images/generic/gem-ruby.jpg",
+    tag: "Bestseller",
+    purity: "Natural Ruby",
+    weight: "Available in multiple carat / ratti sizes",
+    description:
+      "Stone of the Sun — worn for confidence, leadership and vitality. Available with lab certificate; can be set in a gold or silver ring or pendant.",
+    certification: "Lab-certified natural gemstone",
+    inStock: true,
+    featured: true,
+  },
+  {
+    id: "gem-pearl",
+    name: "Pearl (Moti)",
+    shortName: "Natural Pearl",
+    category: "Gemstones",
+    subProduct: "Gemstones",
+    image: "/images/generic/gem-pearl.jpg",
+    tag: "Bestseller",
+    purity: "Natural Pearl",
+    weight: "Available in multiple carat / ratti sizes",
+    description:
+      "Stone of the Moon — worn for calm, emotional balance and peace of mind. Available with lab certificate; can be set in a gold or silver ring or pendant.",
+    certification: "Lab-certified natural gemstone",
+    inStock: true,
+    featured: true,
+  },
+  {
+    id: "gem-emerald",
+    name: "Emerald (Panna)",
+    shortName: "Natural Emerald",
+    category: "Gemstones",
+    subProduct: "Gemstones",
+    image: "/images/generic/gem-emerald.jpg",
+    tag: "Bestseller",
+    purity: "Natural Emerald",
+    weight: "Available in multiple carat / ratti sizes",
+    description:
+      "Stone of Mercury — worn for intellect, communication and business. Available with lab certificate; can be set in a gold or silver ring or pendant.",
+    certification: "Lab-certified natural gemstone",
+    inStock: true,
+    featured: true,
+  },
+  {
+    id: "gem-red-coral",
+    name: "Red Coral (Moonga)",
+    shortName: "Natural Red Coral",
+    category: "Gemstones",
+    subProduct: "Gemstones",
+    image: "/images/generic/gem-red-coral.jpg",
+    purity: "Natural Red Coral",
+    weight: "Available in multiple carat / ratti sizes",
+    description:
+      "Stone of Mars — worn for courage, energy and determination. Available with lab certificate; can be set in a gold or silver ring or pendant.",
+    certification: "Lab-certified natural gemstone",
+    inStock: true,
+  },
+  {
+    id: "gem-yellow-sapphire",
+    name: "Yellow Sapphire (Pukhraj)",
+    shortName: "Natural Yellow Sapphire",
+    category: "Gemstones",
+    subProduct: "Gemstones",
+    image: "/images/products/gem-yellow-sapphire.jpg",
+    purity: "Natural Yellow Sapphire",
+    weight: "Available in multiple carat / ratti sizes",
+    description:
+      "Stone of Jupiter — worn for wisdom, prosperity and marital harmony. Available with lab certificate; can be set in a gold or silver ring or pendant.",
+    certification: "Lab-certified natural gemstone",
+    inStock: true,
+  },
+  {
+    id: "gem-blue-sapphire",
+    name: "Blue Sapphire (Neelam)",
+    shortName: "Natural Blue Sapphire",
+    category: "Gemstones",
+    subProduct: "Gemstones",
+    image: "/images/generic/gem-blue-sapphire.jpg",
+    purity: "Natural Blue Sapphire",
+    weight: "Available in multiple carat / ratti sizes",
+    description:
+      "Stone of Saturn — known for fast results; wear after astrological advice. Available with lab certificate; can be set in a gold or silver ring or pendant.",
+    certification: "Lab-certified natural gemstone",
+    inStock: true,
+  },
+  {
+    id: "gem-hessonite",
+    name: "Hessonite (Gomed)",
+    shortName: "Natural Hessonite",
+    category: "Gemstones",
+    subProduct: "Gemstones",
+    image: "/images/products/gem-hessonite.jpg",
+    purity: "Natural Hessonite",
+    weight: "Available in multiple carat / ratti sizes",
+    description:
+      "Stone of Rahu — worn for clarity and to overcome obstacles. Available with lab certificate; can be set in a gold or silver ring or pendant.",
+    certification: "Lab-certified natural gemstone",
+    inStock: true,
+  },
+  {
+    id: "gem-cats-eye",
+    name: "Cat's Eye (Lehsunia)",
+    shortName: "Natural Cat's Eye",
+    category: "Gemstones",
+    subProduct: "Gemstones",
+    image: "/images/products/gem-cats-eye.jpg",
+    purity: "Natural Cat's Eye",
+    weight: "Available in multiple carat / ratti sizes",
+    description:
+      "Stone of Ketu — worn for intuition and protection. Available with lab certificate; can be set in a gold or silver ring or pendant.",
+    certification: "Lab-certified natural gemstone",
+    inStock: true,
+  },
+  {
+    id: "gem-diamond",
+    name: "Diamond (Heera)",
+    shortName: "Natural Diamond",
+    category: "Gemstones",
+    subProduct: "Gemstones",
+    image: "/images/products/gem-diamond.jpg",
+    purity: "Natural Diamond",
+    weight: "Available in multiple carat / ratti sizes",
+    description:
+      "Stone of Venus — worn for love, luxury and creativity. Available with lab certificate; can be set in a gold or silver ring or pendant.",
+    certification: "Lab-certified natural gemstone",
+    inStock: true,
+  },
+
+  // --- GOLD & SILVER BULLION ---
+  {
+    id: "bullion-mmtc-gold-bar",
+    name: "MMTC Gold Bar (999.9)",
+    shortName: "MMTC Gold Bar",
+    category: "Bullion",
+    subProduct: "Bars",
+    image: "/images/generic/bullion-mmtc-gold-bar.jpg",
+    tag: "Investment",
+    purity: "999.9 Fine Gold (24K)",
+    weight: "Available in multiple weights",
+    description:
+      "24K 999.9 fine gold bar from MMTC — sealed, certified and ideal for investment and gifting.",
+    certification: "MMTC certified, sealed pack",
+    inStock: true,
+    featured: true,
+  },
+  {
+    id: "bullion-mmtc-silver-coin",
+    name: "MMTC Silver Coin (999.9)",
+    shortName: "MMTC Silver Coin",
+    category: "Bullion",
+    subProduct: "Coins",
+    image: "/images/generic/bullion-mmtc-silver-coin.jpg",
+    tag: "Festive Gifting",
+    purity: "999.9 Fine Silver",
+    weight: "Available in multiple weights",
+    description:
+      "999.9 fine silver coin from MMTC — a trusted choice for Dhanteras, Diwali and gifting.",
+    certification: "MMTC certified, sealed pack",
+    inStock: true,
+    featured: true,
+  },
+  {
+    id: "bullion-mmtc-silver-bar",
+    name: "MMTC Silver Bar (999.9)",
+    shortName: "MMTC Silver Bar",
+    category: "Bullion",
+    subProduct: "Bars",
+    image: "/images/generic/bullion-mmtc-silver-bar.jpg",
+    purity: "999.9 Fine Silver",
+    weight: "Available in multiple weights",
+    description:
+      "999.9 fine silver bar from MMTC, certified for purity and weight.",
+    certification: "MMTC certified, sealed pack",
+    inStock: true,
+  },
+  {
+    id: "bullion-acpl-silver-bar",
+    name: "ACPL Silver Bar (999)",
+    shortName: "ACPL Silver Bar",
+    category: "Bullion",
+    subProduct: "Bars",
+    image: "/images/generic/bullion-acpl-silver-bar.jpg",
+    purity: "999 Fine Silver",
+    weight: "Available in multiple weights",
+    description:
+      "999 fine silver bar from ACPL — a popular choice for silver investment.",
+    certification: "ACPL certified",
+    inStock: true,
+  },
+  {
+    id: "bullion-acpl-silver-coin",
+    name: "ACPL Silver Coin (999)",
+    shortName: "ACPL Silver Coin",
+    category: "Bullion",
+    subProduct: "Coins",
+    image: "/images/generic/bullion-acpl-silver-coin.jpg",
+    purity: "999 Fine Silver",
+    weight: "Available in multiple weights",
+    description:
+      "999 fine silver coin from ACPL for gifting, pooja and investment.",
+    certification: "ACPL certified",
+    inStock: true,
+  },
+  {
+    id: "bullion-bank-cut-silver",
+    name: "Bank-Cut Silver (999)",
+    shortName: "Bank-Cut Silver",
+    category: "Bullion",
+    subProduct: "Bars",
+    image: "/images/generic/bullion-bank-cut-silver.jpg",
+    purity: "999 Fine Silver",
+    weight: "Available in multiple weights",
+    description:
+      "Bank-cut 999 fine silver bullion for investment at competitive rates.",
+    certification: "Bank-cut bullion",
+    inStock: true,
+  },
+  {
+    id: "bullion-bank-cut-gold",
+    name: "Bank-Cut Gold (995)",
+    shortName: "Bank-Cut Gold",
+    category: "Bullion",
+    subProduct: "Bars",
+    image: "/images/generic/bullion-bank-cut-gold.jpg",
+    purity: "995 Fine Gold",
+    weight: "Available in multiple weights",
+    description:
+      "Bank-cut 995 fine gold bullion for investment at competitive rates.",
+    certification: "Bank-cut bullion",
     inStock: true,
   },
 ];

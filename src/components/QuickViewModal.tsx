@@ -2,31 +2,36 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { X, Star } from "lucide-react";
-import { Product } from "@/data/jewelleryData";
+import { X, Star, MessageCircle } from "lucide-react";
+import {
+  Product,
+  getCategoryName,
+  getSubProductLabel,
+  getWhatsAppLink,
+} from "@/data/jewelleryData";
 
 interface QuickViewModalProps {
   product: Product | null;
   onClose: () => void;
-  currency: "INR" | "USD";
 }
 
 export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   product,
   onClose,
-  currency,
 }) => {
   const [activeImage, setActiveImage] = useState<string>("");
   if (!product) return null;
 
-  const currentImg = activeImage || product.image;
-
-  const formatPrice = (val: number) => {
-    if (currency === "USD") {
-      return `$${Math.round(val / 84).toLocaleString("en-US")}`;
-    }
-    return `₹${val.toLocaleString("en-IN")}`;
-  };
+  const certification =
+    product.certification ??
+    (product.category === "Gold" ? "BIS HUID Certified 100% Genuine" : null);
+  const thumbnails = [product.image, product.secondaryImage].filter(
+    (img): img is string => !!img,
+  );
+  // Ignore a selection left over from a previously opened product.
+  const currentImg = thumbnails.includes(activeImage)
+    ? activeImage
+    : product.image;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fadeIn">
@@ -56,38 +61,28 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
           </div>
 
           {/* Thumbnail switcher */}
-          <div className="flex gap-3 mt-4">
-            <button
-              onClick={() => setActiveImage(product.image)}
-              className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 transition-all ${
-                currentImg === product.image
-                  ? "border-[#C59B27] scale-105"
-                  : "border-stone-200 opacity-70"
-              }`}
-            >
-              <Image
-                src={product.image}
-                alt="View 1"
-                fill
-                className="object-cover"
-              />
-            </button>
-            <button
-              onClick={() => setActiveImage(product.secondaryImage)}
-              className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 transition-all ${
-                currentImg === product.secondaryImage
-                  ? "border-[#C59B27] scale-105"
-                  : "border-stone-200 opacity-70"
-              }`}
-            >
-              <Image
-                src={product.secondaryImage}
-                alt="View 2"
-                fill
-                className="object-cover"
-              />
-            </button>
-          </div>
+          {thumbnails.length > 1 && (
+            <div className="flex gap-3 mt-4">
+              {thumbnails.map((img, i) => (
+                <button
+                  key={img}
+                  onClick={() => setActiveImage(img)}
+                  className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 transition-all ${
+                    currentImg === img
+                      ? "border-[#C59B27] scale-105"
+                      : "border-stone-200 opacity-70"
+                  }`}
+                >
+                  <Image
+                    src={img}
+                    alt={`View ${i + 1}`}
+                    fill
+                    className="object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Right Column: Product Details */}
@@ -96,7 +91,8 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8C6411]">
               {/* <Sparkles className="w-3.5 h-3.5" /> */}
               <span>
-                {product.category} Jewellery • {product.subProduct}
+                {getCategoryName(product.category)} •{" "}
+                {getSubProductLabel(product.category, product.subProduct)}
               </span>
             </div>
             <h2 className="font-serif text-2xl font-bold text-[#1C1814] mt-1 leading-snug">
@@ -104,45 +100,44 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
             </h2>
 
             {/* Ratings */}
-            <div className="flex items-center gap-2 mt-2">
-              <div className="flex items-center text-amber-500">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-3.5 h-3.5 ${
-                      i < Math.floor(product.rating)
-                        ? "fill-amber-500 text-amber-500"
-                        : "text-stone-300"
-                    }`}
-                  />
-                ))}
+            {product.rating !== undefined && (
+              <div className="flex items-center gap-2 mt-2">
+                <div className="flex items-center text-amber-500">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-3.5 h-3.5 ${
+                        i < Math.floor(product.rating ?? 0)
+                          ? "fill-amber-500 text-amber-500"
+                          : "text-stone-300"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-xs font-bold text-stone-800">
+                  {product.rating}
+                </span>
+                <span className="text-xs text-stone-500">
+                  ({product.reviewsCount} verified reviews)
+                </span>
               </div>
-              <span className="text-xs font-bold text-stone-800">
-                {product.rating}
-              </span>
-              <span className="text-xs text-stone-500">
-                ({product.reviewsCount} verified reviews)
-              </span>
-            </div>
+            )}
           </div>
 
-          {/* Price */}
-          <div className="flex items-baseline gap-3 pt-2 border-t border-stone-200">
-            <span className="text-2xl font-bold text-[#1C1814]">
-              {formatPrice(product.price)}
-            </span>
-            <span className="text-sm text-stone-400 line-through">
-              {formatPrice(product.originalPrice)}
-            </span>
-            <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-              Save{" "}
-              {Math.round(
-                ((product.originalPrice - product.price) /
-                  product.originalPrice) *
-                  100,
-              )}
-              %
-            </span>
+          {/* Contact for price & availability */}
+          <div className="pt-4 border-t border-stone-200 space-y-2">
+            <a
+              href={getWhatsAppLink(product.name)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-full bg-[#1E7B45] hover:bg-[#145C33] text-white text-xs font-semibold tracking-[0.15em] uppercase transition-colors shadow-xs"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Contact Us on WhatsApp</span>
+            </a>
+            <p className="text-[11px] text-stone-500">
+              Message us for today&apos;s price and availability.
+            </p>
           </div>
 
           {/* Description */}
@@ -161,21 +156,21 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
               </span>
             </div>
             <div className="flex justify-between text-stone-600">
-              <span className="font-medium text-stone-500">
-                Approx. Weight:
-              </span>
+              <span className="font-medium text-stone-500">Weight / Size:</span>
               <span className="font-semibold text-[#1C1814]">
                 {product.weight}
               </span>
             </div>
-            <div className="flex justify-between text-stone-600">
-              <span className="font-medium text-stone-500">
-                Making &amp; Hallmarking:
-              </span>
-              <span className="font-semibold text-emerald-700">
-                BIS HUID Certified 100% Genuine
-              </span>
-            </div>
+            {certification && (
+              <div className="flex justify-between text-stone-600">
+                <span className="font-medium text-stone-500">
+                  Certification:
+                </span>
+                <span className="font-semibold text-emerald-700">
+                  {certification}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>
