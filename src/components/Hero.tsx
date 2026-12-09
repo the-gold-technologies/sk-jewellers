@@ -73,7 +73,7 @@ const HERO_BANNERS: HeroBanner[] = [
   {
     id: "sterling-everyday",
     image: "/images/silver-solitaire-ring.jpg",
-    alt: "Sterling silver ring with pink stone halo",
+    alt: "Sterling silver solitaire ring",
     kicker: "Sterling Silver 925",
     title: "Everyday",
     highlight: "Elegance",

@@ -76,7 +76,7 @@ export const SpecialMoments: React.FC<SpecialMomentsProps> = ({
             <div className="absolute inset-0 w-full h-full">
               <Image
                 src="/images/pendant-gift.jpg"
-                alt="A Gift That Lasts Forever - Fine Jewellery Presentation Gift Box"
+                alt="A Gift That Lasts Forever - Gold heart pendant and matching heart studs"
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"

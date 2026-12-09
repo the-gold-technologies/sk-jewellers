@@ -74,8 +74,8 @@ const SIGNATURE_COLLECTIONS = [
     id: "amara-pendants",
     title: "Amara Fine Silver",
     category: "Silver",
-    subProduct: "Necklaces",
-    image: "/images/heart-pendant.jpg",
+    subProduct: "Earrings",
+    image: "/images/silver-drops.jpg",
   },
 ];
 
@@ -183,6 +183,8 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
   }, [hoveredCategory]);
 
   // Preview spotlight product for dropdown
+  // Only ever preview a product from the hovered category, so e.g. Silver →
+  // Bangles never shows a gold kada. Falls back to the category's own image.
   const previewProduct = useMemo(() => {
     if (hoveredSubProduct && hoveredSubProduct !== "All") {
       const byId = PRODUCTS_DATA.find((p) => p.id === hoveredSubProduct);
@@ -194,11 +196,21 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
             p.subProduct === hoveredSubProduct,
         );
         if (exact) return exact;
+        const category = CATEGORIES_DATA.find((c) => c.id === hoveredCategory);
+        if (category) {
+          const label =
+            getSubProductsForCategory(hoveredCategory).find(
+              (s) => s.id === hoveredSubProduct,
+            )?.label ?? category.name;
+          return {
+            image: category.image,
+            name: label,
+            shortName: label,
+            category: category.id,
+            subProduct: hoveredSubProduct,
+          };
+        }
       }
-      const subMatch = PRODUCTS_DATA.find(
-        (p) => p.subProduct === hoveredSubProduct,
-      );
-      if (subMatch) return subMatch;
     }
     if (hoveredCategory && hoveredCategory !== "All") {
       const catMatch = PRODUCTS_DATA.find(

@@ -20,7 +20,7 @@ const OUR_WORLD = [
   {
     title: "Coins & Bullion",
     detail: "Gold and silver coins and bullion",
-    image: "/images/gold-chowki.jpg", // TODO: placeholder, replace with coin/bar photo
+    image: "/images/generic/bullion-mmtc-gold-bar.jpg",
     href: "/gold-silver-bullion",
   },
   {
@@ -38,19 +38,19 @@ const OUR_WORLD = [
   {
     title: "Studex® Piercing",
     detail: "Safe, hygienic ear piercing",
-    image: "/images/electro-hoop-earrings.jpg", // TODO: placeholder
+    image: "/images/products/studex-piercing-kit.jpg",
     href: "/studex-piercing",
   },
   {
     title: "Gemstones",
     detail: "Precious and semi-precious stones",
-    image: "/images/electro-emerald-ring.jpg", // TODO: placeholder
+    image: "/images/generic/gem-emerald.jpg",
     href: "/gemstones",
   },
   {
     title: "Healing Crystals",
     detail: "Natural crystals and crystal décor",
-    image: "/images/silver-solitaire-ring.jpg", // TODO: placeholder
+    image: "/images/products/crystal-seven-chakra.jpg",
     href: "/healing-crystals",
   },
 ];

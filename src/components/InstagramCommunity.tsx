@@ -44,7 +44,7 @@ const INSTAGRAM_POSTS: InstagramPost[] = [
   {
     id: 7,
     img: "/images/pendant-gift.jpg",
-    alt: "Diamond Pendant in Emerald Velvet Box",
+    alt: "Gold heart pendant with matching heart studs",
   },
 ];
 
