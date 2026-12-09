@@ -62,9 +62,9 @@ export function OurStory() {
                 contemporary approach to design.
               </p>
               <p>
-                Founded by Chandra and Abhinav Kesarwani, our journey is
-                shaped by two families with deep roots in the jewellery trade
-                and two architects with a shared appreciation for aesthetics,
+                Founded by Chandra and Abhinav Kesarwani, our journey is shaped
+                by two families with deep roots in the jewellery trade and two
+                architects with a shared appreciation for aesthetics,
                 craftsmanship and detail.
               </p>
               <p>

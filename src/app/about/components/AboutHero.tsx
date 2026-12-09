@@ -35,9 +35,9 @@ export function AboutHero() {
 
             <p className="mt-5 text-base sm:text-lg font-light leading-relaxed text-stone-600">
               Some legacies are inherited, while others are thoughtfully
-              reimagined. Rooted in six decades of family trust and heritage,
-              we bring together timeless craftsmanship, an unwavering commitment
-              to purity and an architectural eye for detail.
+              reimagined. Rooted in six decades of family trust and heritage, we
+              bring together timeless craftsmanship, an unwavering commitment to
+              purity and an architectural eye for detail.
             </p>
 
             <dl className="mt-9 flex flex-wrap items-start gap-y-5 border-t border-[#C59B27]/30 pt-6">
