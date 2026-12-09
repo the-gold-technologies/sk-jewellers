@@ -10,12 +10,12 @@ const LEGACY_TIMELINE = [
   {
     when: "A second family of jewellers",
     place: "Mumbai",
-    text: "Shri Annraj Mehta’s Neelkamal Jewellers, where Chandrakala grew up among fine jewellery.",
+    text: "Shri Annraj Mehta’s Neelkamal Jewellers, where Chandra grew up among fine jewellery.",
   },
   {
     when: "Established 2022",
     place: "SK Jewellers",
-    text: "Chandrakala and Abhinav Kesarwani bring both legacies together under one name.",
+    text: "Chandra and Abhinav Kesarwani bring both legacies together under one name.",
   },
 ];
 
@@ -62,7 +62,7 @@ export function OurStory() {
                 contemporary approach to design.
               </p>
               <p>
-                Founded by Chandrakala and Abhinav Kesarwani, our journey is
+                Founded by Chandra and Abhinav Kesarwani, our journey is
                 shaped by two families with deep roots in the jewellery trade
                 and two architects with a shared appreciation for aesthetics,
                 craftsmanship and detail.

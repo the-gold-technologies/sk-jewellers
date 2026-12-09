@@ -7,26 +7,28 @@ interface Founder {
   initials: string;
   role: string;
   bio: string[];
-  /** Drop the client portrait into /public/about/ and set the path here, e.g. '/about/chandrakala.jpg' */
+  /** Drop the client portrait into /public/about/ and set the path here, e.g. '/about/chandra.jpg' */
   photo?: string;
 }
 
 const FOUNDERS: Founder[] = [
   {
-    name: "Mrs Chandrakala Kesarwani",
-    firstName: "Chandrakala",
+    name: "Chandra Kesarwani",
+    firstName: "Chandra",
     initials: "CK",
     role: "Creative Direction & Design",
+    photo: "/about/chandra.jpg",
     bio: [
-      "Born and raised in Mumbai, Chandrakala grew up surrounded by the world of jewellery. Her father, Shri Annraj Mehta, runs Neelkamal Jewellers in Mumbai, where she developed an early understanding of jewellery design, showroom management and customer expectations.",
+      "Born and raised in Mumbai, Chandra grew up surrounded by the world of jewellery. Her father, Shri Annraj Mehta, runs Neelkamal Jewellers in Mumbai, where she developed an early understanding of jewellery design, showroom management and customer expectations.",
       "A trained architect with a natural eye for detail, she brings together traditional jewellery sensibilities and contemporary design thinking, leading the creative and production vision at SK Jewellers.",
     ],
   },
   {
-    name: "Mr Abhinav Kesarwani",
+    name: "Abhinav Kesarwani",
     firstName: "Abhinav",
     initials: "AK",
     role: "Business & Customer Relations",
+    photo: "/about/abhinav.jpg",
     bio: [
       "Abhinav carries forward a jewellery legacy that dates back nearly six decades, established by his grandfather, Shri Sarju Prasad Kesarwani, in Prayagraj.",
       "A graduate in architecture with over 23 years of experience in the service industry, he brings together design sensibility, business understanding and a strong focus on customer relationships. At SK Jewellers, he leads sales, business operations and accounts.",

@@ -169,11 +169,24 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
     }
   };
 
-  const activeSubProductsList = getSubProductsForCategory(hoveredCategory);
+  const activeSubProductsList = useMemo(() => {
+    if (hoveredCategory === "Gemstones") {
+      return [
+        { id: "All", label: "All Gemstones" },
+        ...PRODUCTS_DATA.filter((p) => p.category === "Gemstones").map((p) => ({
+          id: p.id,
+          label: p.name,
+        })),
+      ];
+    }
+    return getSubProductsForCategory(hoveredCategory);
+  }, [hoveredCategory]);
 
   // Preview spotlight product for dropdown
   const previewProduct = useMemo(() => {
     if (hoveredSubProduct && hoveredSubProduct !== "All") {
+      const byId = PRODUCTS_DATA.find((p) => p.id === hoveredSubProduct);
+      if (byId) return byId;
       if (hoveredCategory && hoveredCategory !== "All") {
         const exact = PRODUCTS_DATA.find(
           (p) =>
@@ -487,7 +500,7 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
                                 onClick={() =>
                                   handleCategorySelect(
                                     hoveredCategory || "All",
-                                    sub.id,
+                                    sub.id.startsWith("gem-") ? "All" : sub.id,
                                   )
                                 }
                                 className={`w-full text-left px-3.5 py-1.5 rounded-full text-xs transition-all flex items-center justify-between cursor-pointer ${
