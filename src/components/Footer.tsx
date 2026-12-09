@@ -224,29 +224,42 @@ export const Footer: React.FC<FooterProps> = () => {
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright & Subtle Payment Safe Badges */}
+        {/* Bottom Bar: Copyright, Subtle Payment Safe Badges & Credit */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#D9C4DB] text-center sm:text-left">
           <div className="font-normal">
             &copy; 2026 SK JEWELLERS. All Rights Reserved.
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-[#B596B5] font-medium">
-              Secure Payments:
-            </span>
-            <div className="flex items-center gap-2 text-xs font-semibold text-white">
-              <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
-                UPI
+          <div className="flex flex-col items-center sm:items-end gap-2.5">
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
+              <span className="text-xs text-[#B596B5] font-medium">
+                Secure Payments:
               </span>
-              <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
-                VISA
-              </span>
-              <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
-                MASTERCARD
-              </span>
-              <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
-                NET BANKING
-              </span>
+              <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
+                  UPI
+                </span>
+                <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
+                  VISA
+                </span>
+                <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
+                  MASTERCARD
+                </span>
+                <span className="bg-white/[0.06] px-3 py-1 rounded-md border border-[#C9A3C4]/25 shadow-xs">
+                  NET BANKING
+                </span>
+              </div>
             </div>
+            <p className="text-[11px] text-[#B596B5]">
+              Designed & developed by{" "}
+              <a
+                href="https://thegoldtechnologies.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 hover:text-white transition-colors"
+              >
+                TGT
+              </a>
+            </p>
           </div>
         </div>
       </div>

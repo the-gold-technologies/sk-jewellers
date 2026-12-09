@@ -75,8 +75,8 @@ export const SpecialMoments: React.FC<SpecialMomentsProps> = ({
             {/* Crystal-clear, un-pixelated high resolution jewellery presentation image */}
             <div className="absolute inset-0 w-full h-full">
               <Image
-                src="/images/pendant-gift.jpg"
-                alt="A Gift That Lasts Forever - Gold heart pendant and matching heart studs"
+                src="/images/pendant-gift-box.jpg"
+                alt="A Gift That Lasts Forever - Diamond pendant on a velvet gift box"
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"
