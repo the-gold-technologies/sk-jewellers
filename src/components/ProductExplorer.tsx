@@ -185,34 +185,36 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                 </button>
 
                 {isCategoryOpen && (
-                  <div className="absolute left-0 top-full mt-2 w-56 bg-white/98 backdrop-blur-md rounded-2xl border border-[#C59B27]/30 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute left-0 top-full mt-2 w-56 bg-white/98 backdrop-blur-md rounded-2xl border border-[#C59B27]/30 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
                     <div className="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-stone-100">
                       Select Collection
                     </div>
-                    {CATEGORY_TABS.map((tab) => {
-                      const isSelected = selectedCategory === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => {
-                            onSelectCategory(tab.id);
-                            onSelectSubProduct("All");
-                            setIsCategoryOpen(false);
-                          }}
-                          className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${
-                            isSelected
-                              ? "bg-[#FAF5EE] text-[#9E7518] font-semibold"
-                              : "text-stone-700 hover:bg-[#FAF5EE]/70 hover:text-[#9E7518]"
-                          }`}
-                        >
-                          <span>{tab.label}</span>
-                          {isSelected && (
-                            <Check className="w-3.5 h-3.5 text-[#9E7518] shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })}
+                    <div className="max-h-60 overflow-y-auto overscroll-contain no-scrollbar">
+                      {CATEGORY_TABS.map((tab) => {
+                        const isSelected = selectedCategory === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => {
+                              onSelectCategory(tab.id);
+                              onSelectSubProduct("All");
+                              setIsCategoryOpen(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${
+                              isSelected
+                                ? "bg-[#FAF5EE] text-[#9E7518] font-semibold"
+                                : "text-stone-700 hover:bg-[#FAF5EE]/70 hover:text-[#9E7518]"
+                            }`}
+                          >
+                            <span>{tab.label}</span>
+                            {isSelected && (
+                              <Check className="w-3.5 h-3.5 text-[#9E7518] shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
@@ -244,33 +246,35 @@ export const ProductExplorer: React.FC<ProductExplorerProps> = ({
                 </button>
 
                 {isSubProductOpen && (
-                  <div className="absolute left-0 top-full mt-2 w-56 bg-white/98 backdrop-blur-md rounded-2xl border border-[#C59B27]/30 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute left-0 top-full mt-2 w-56 bg-white/98 backdrop-blur-md rounded-2xl border border-[#C59B27]/30 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
                     <div className="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-stone-100">
                       Jewellery Category
                     </div>
-                    {activeSubProductsList.map((sub) => {
-                      const isSelected = selectedSubProduct === sub.id;
-                      return (
-                        <button
-                          key={sub.id}
-                          type="button"
-                          onClick={() => {
-                            onSelectSubProduct(sub.id);
-                            setIsSubProductOpen(false);
-                          }}
-                          className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${
-                            isSelected
-                              ? "bg-[#FAF5EE] text-[#9E7518] font-semibold"
-                              : "text-stone-700 hover:bg-[#FAF5EE]/70 hover:text-[#9E7518]"
-                          }`}
-                        >
-                          <span>{sub.label}</span>
-                          {isSelected && (
-                            <Check className="w-3.5 h-3.5 text-[#9E7518] shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })}
+                    <div className="max-h-60 overflow-y-auto overscroll-contain no-scrollbar">
+                      {activeSubProductsList.map((sub) => {
+                        const isSelected = selectedSubProduct === sub.id;
+                        return (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            onClick={() => {
+                              onSelectSubProduct(sub.id);
+                              setIsSubProductOpen(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${
+                              isSelected
+                                ? "bg-[#FAF5EE] text-[#9E7518] font-semibold"
+                                : "text-stone-700 hover:bg-[#FAF5EE]/70 hover:text-[#9E7518]"
+                            }`}
+                          >
+                            <span>{sub.label}</span>
+                            {isSelected && (
+                              <Check className="w-3.5 h-3.5 text-[#9E7518] shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
