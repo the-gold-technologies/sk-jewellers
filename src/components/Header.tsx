@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
@@ -79,6 +86,16 @@ const SIGNATURE_COLLECTIONS = [
   },
 ];
 
+const noopSubscribe = () => () => {};
+
+const MOBILE_NAV_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/#categories", label: "Our Brands & Collections" },
+  { href: "/#product-explorer", label: "All Jewellery" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Store Locator & Contact" },
+];
+
 interface HeaderProps {
   onSelectCategory?: (category: string, subProduct?: string) => void;
 }
@@ -91,7 +108,6 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
   const [collectionsDropdownOpen, setCollectionsDropdownOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isScrolled, setIsScrolled] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<string>("Gold");
   const [hoveredSubProduct, setHoveredSubProduct] = useState<string>("All");
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -125,13 +141,34 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
     }, 180);
   };
 
+  // Portal target is only available after mount (avoids SSR mismatch)
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+
+  // Lock page scroll + Escape-to-close while the mobile menu is open
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
     };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mobileMenuOpen]);
+
+  // Close automatically if the viewport grows to desktop size
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => mq.matches && setMobileMenuOpen(false);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
 
   const handleCategorySelect = (catId: string, subProduct?: string) => {
@@ -290,7 +327,7 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
       </div>
 
       {/* 2. MAIN HEADER NAVIGATION BAR (12-Column Grid Layout: 5 cols Left Nav, 2 cols Center Logo, 5 cols Right Nav & Icons) */}
-      <header className="py-3 sm:py-4 bg-white/98 backdrop-blur-md">
+      <header className="py-2 sm:py-2.5 bg-white/98 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-6 sm:px-12 relative flex lg:grid lg:grid-cols-12 items-center justify-between">
           {/* LEFT NAVIGATION LINKS (5 cols) */}
           <nav className="col-span-5 hidden lg:flex items-center gap-7 xl:gap-11 text-xs xl:text-[13px] font-bold text-[#1C1814] tracking-[0.14em] uppercase">
@@ -364,27 +401,42 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
           <div className="col-span-2 hidden lg:flex justify-center">
             <Link
               href="/"
-              className="flex flex-col items-center justify-center text-center group py-0.5"
+              aria-label="SK Jewellers – Home"
+              className="flex flex-col items-center justify-center group"
             >
-              {/* Brand Title: SK in Prestigious Red Serif Typography */}
-              <span className="font-serif text-3xl xl:text-4xl font-extrabold tracking-[0.22em] text-[#9A1E2E] leading-none group-hover:opacity-90 transition-opacity">
-                SK
-              </span>
-              {/* Subtitle: JEWELLERS in elegant spaced gold lettering */}
-              <span className="text-[9.5px] uppercase tracking-[0.38em] text-[#8C6411] font-bold mt-1.5 leading-none">
-                JEWELLERS
+              {/* Brand Emblem: circular SK monogram */}
+              <Image
+                src="/images/brand/sk-logo-emblem.png"
+                alt=""
+                width={72}
+                height={72}
+                loading="eager"
+                className="w-12 h-12 xl:w-13 xl:h-13 object-contain transition-transform duration-300 group-hover:scale-105"
+              />
+              {/* Brand Name: single line beneath emblem */}
+              <span className="mt-1 whitespace-nowrap font-serif text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.28em] text-[#B8860B] leading-none">
+                SK Jewellers
               </span>
             </Link>
           </div>
 
           {/* MOBILE LOGO (Shown only on < lg) */}
           <div className="lg:hidden flex items-center">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="font-serif text-2xl font-extrabold tracking-[0.2em] text-[#9A1E2E]">
-                SK
-              </span>
-              <span className="text-[9px] uppercase tracking-[0.25em] text-[#8C6411] font-bold">
-                JEWELLERS
+            <Link
+              href="/"
+              aria-label="SK Jewellers – Home"
+              className="flex flex-col items-center"
+            >
+              <Image
+                src="/images/brand/sk-logo-emblem.png"
+                alt=""
+                width={52}
+                height={52}
+                loading="eager"
+                className="w-10 h-10 sm:w-11 sm:h-11 object-contain"
+              />
+              <span className="mt-0.5 whitespace-nowrap font-serif text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.22em] text-[#B8860B] leading-none">
+                SK Jewellers
               </span>
             </Link>
           </div>
@@ -423,15 +475,13 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
               {/* Mobile Menu Toggle Button */}
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                onClick={() => setMobileMenuOpen(true)}
                 className="lg:hidden p-1.5 text-stone-800 hover:text-[#9A1E2E] cursor-pointer"
-                aria-label="Toggle menu"
+                aria-label="Open menu"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-menu"
               >
-                {mobileMenuOpen ? (
-                  <X className="w-6 h-6" />
-                ) : (
-                  <Menu className="w-6 h-6" />
-                )}
+                <Menu className="w-6 h-6" />
               </button>
             </div>
           </div>
@@ -690,76 +740,169 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
             </form>
           </div>
         )}
-
-        {/* Mobile Menu Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden mt-3 bg-white rounded-2xl p-5 space-y-4 shadow-xl border border-stone-200">
-            <div className="space-y-3 font-semibold text-xs tracking-wider uppercase">
-              <Link
-                href="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-[#9A1E2E]"
-              >
-                Home
-              </Link>
-              <Link
-                href="/#categories"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-stone-700 hover:text-[#9A1E2E]"
-              >
-                Our Brands &amp; Collections
-              </Link>
-              <Link
-                href="/#product-explorer"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-stone-700 hover:text-[#9A1E2E]"
-              >
-                Shop Online &amp; All Jewellery
-              </Link>
-              <Link
-                href="/about"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-stone-700 hover:text-[#9A1E2E]"
-              >
-                About Us &amp; Craftsmanship
-              </Link>
-              <Link
-                href="/contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-stone-700 hover:text-[#9A1E2E]"
-              >
-                Store Locator &amp; Contact
-              </Link>
-            </div>
-
-            <div className="pt-3 border-t border-stone-100">
-              <p className="text-[10px] uppercase font-bold tracking-wider text-[#9A1E2E] mb-2">
-                Quick Category Switcher:
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {CATEGORIES_DATA.map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => handleCategorySelect(cat.id)}
-                    className="text-xs bg-[#FAF5EE] border border-stone-200 px-3 py-1 rounded-full text-stone-700 hover:border-[#9A1E2E]"
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Mobile Top Bar Info */}
-            <div className="pt-3 border-t border-stone-100 text-[11px] text-stone-500 space-y-1">
-              <div className="flex items-center gap-1.5 text-[#8C6411] font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                <span>Gold Rate Today: 22K ₹7,140/g</span>
-              </div>
-              <p>Store Locator &bull; Call &amp; WhatsApp: +91 98765 XXXXX</p>
-            </div>
-          </div>
-        )}
       </header>
+
+      {/* Mobile Menu: full-screen drawer, portalled to <body> so the header's
+          backdrop-blur doesn't trap the fixed positioning */}
+      {mounted &&
+        createPortal(
+          <div
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            inert={!mobileMenuOpen}
+            className={`lg:hidden fixed inset-0 z-100 ${
+              mobileMenuOpen ? "pointer-events-auto" : "pointer-events-none"
+            }`}
+          >
+            {/* Backdrop */}
+            <div
+              onClick={() => setMobileMenuOpen(false)}
+              className={`absolute inset-0 bg-[#1C1814]/40 backdrop-blur-sm transition-opacity duration-500 ${
+                mobileMenuOpen ? "opacity-100" : "opacity-0"
+              }`}
+            />
+
+            {/* Panel */}
+            <div
+              className={`absolute inset-0 flex flex-col bg-[#FFFDF9] shadow-2xl will-change-transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                mobileMenuOpen ? "translate-x-0" : "translate-x-full"
+              }`}
+            >
+              {/* Panel header */}
+              <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-[#E8DAC2]/70">
+                <Link
+                  href="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="SK Jewellers – Home"
+                  className="flex flex-col items-center"
+                >
+                  <Image
+                    src="/images/brand/sk-logo-emblem.png"
+                    alt=""
+                    width={52}
+                    height={52}
+                    className="w-11 h-11 sm:w-12 sm:h-12 object-contain"
+                  />
+                  <span className="mt-0.5 whitespace-nowrap font-serif text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.22em] text-[#B8860B] leading-none">
+                    SK Jewellers
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`p-2 -mr-2 rounded-full text-stone-800 hover:text-[#9A1E2E] hover:bg-[#FAF5EE] cursor-pointer transition-all duration-500 ${
+                    mobileMenuOpen
+                      ? "rotate-0 opacity-100"
+                      : "-rotate-90 opacity-0"
+                  }`}
+                  aria-label="Close menu"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              {/* Scrollable body */}
+              <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-6">
+                <nav className="flex flex-col">
+                  {MOBILE_NAV_LINKS.map((link, i) => {
+                    const isActive =
+                      link.href === "/"
+                        ? pathname === "/"
+                        : pathname === link.href;
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        style={{
+                          transitionDelay: mobileMenuOpen
+                            ? `${150 + i * 55}ms`
+                            : "0ms",
+                        }}
+                        className={`group flex items-center justify-between py-3.5 border-b border-stone-100 font-serif text-lg tracking-wide transition-all duration-500 ease-out ${
+                          mobileMenuOpen
+                            ? "opacity-100 translate-x-0"
+                            : "opacity-0 translate-x-6"
+                        } ${
+                          isActive
+                            ? "text-[#9A1E2E]"
+                            : "text-[#1C1814] hover:text-[#9A1E2E]"
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        <ArrowRight className="w-4 h-4 text-stone-300 group-hover:text-[#9A1E2E] group-hover:translate-x-1 transition-all" />
+                      </Link>
+                    );
+                  })}
+                </nav>
+
+                <div
+                  style={{
+                    transitionDelay: mobileMenuOpen
+                      ? `${150 + MOBILE_NAV_LINKS.length * 55}ms`
+                      : "0ms",
+                  }}
+                  className={`mt-8 transition-all duration-500 ease-out ${
+                    mobileMenuOpen
+                      ? "opacity-100 translate-y-0"
+                      : "opacity-0 translate-y-3"
+                  }`}
+                >
+                  <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#8C6411] mb-3">
+                    Shop by Category
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {CATEGORIES_DATA.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => handleCategorySelect(cat.id)}
+                        className="text-xs bg-[#FAF5EE] border border-[#E8DAC2] px-3.5 py-1.5 rounded-full text-stone-700 hover:border-[#9A1E2E] hover:text-[#9A1E2E] transition-colors cursor-pointer"
+                      >
+                        {cat.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Panel footer */}
+              <div
+                className={`shrink-0 px-6 py-5 border-t border-[#E8DAC2]/70 bg-[#FAF5EE] transition-opacity duration-500 ${
+                  mobileMenuOpen ? "opacity-100 delay-300" : "opacity-0"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#8C6411] font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                    <span>22K Gold ₹7,140/g</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={SOCIAL_LINKS.whatsapp}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[11px] uppercase tracking-wider font-bold text-white bg-[#9A1E2E] hover:bg-[#801420] px-3.5 py-1.5 rounded-full transition-colors"
+                    >
+                      WhatsApp
+                    </a>
+                    <a
+                      href={SOCIAL_LINKS.instagram}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[11px] uppercase tracking-wider font-bold text-[#9A1E2E] border border-[#9A1E2E]/40 hover:bg-white px-3.5 py-1.5 rounded-full transition-colors"
+                    >
+                      Instagram
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

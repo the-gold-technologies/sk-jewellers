@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { SOCIAL_LINKS } from "@/data/jewelleryData";
 
 interface InstagramPost {
   id: number;
@@ -133,7 +134,7 @@ export const InstagramCommunity: React.FC = () => {
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <a
-                    href="https://instagram.com"
+                    href={SOCIAL_LINKS.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
@@ -165,7 +166,7 @@ export const InstagramCommunity: React.FC = () => {
               @skjewellers.official
             </p>
             <a
-              href="https://instagram.com"
+              href={SOCIAL_LINKS.instagram}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center px-8 py-3 bg-[#8C6D53] hover:bg-[#785C44] text-white text-xs sm:text-sm font-medium tracking-wide transition-all duration-300 shadow-xs hover:shadow-md cursor-pointer"

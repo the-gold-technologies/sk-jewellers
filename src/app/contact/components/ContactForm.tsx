@@ -106,12 +106,21 @@ export function ContactForm() {
               </span>
               <div>
                 <p className={labelClass + " mb-1"}>Call Us</p>
-                <a
-                  href={CONTACT.phoneHref}
-                  className="text-[#1C1814] hover:text-[#9A1E2E] transition-colors"
-                >
-                  {CONTACT.phoneDisplay}
-                </a>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <a
+                    href={CONTACT.phoneHref}
+                    className="text-[#1C1814] hover:text-[#9A1E2E] transition-colors"
+                  >
+                    {CONTACT.phoneDisplay}
+                  </a>
+                  <span className="text-stone-400">/</span>
+                  <a
+                    href={CONTACT.secondaryPhoneHref}
+                    className="text-[#1C1814] hover:text-[#9A1E2E] transition-colors"
+                  >
+                    {CONTACT.secondaryPhoneDisplay}
+                  </a>
+                </div>
               </div>
             </li>
             <li className="flex gap-4">

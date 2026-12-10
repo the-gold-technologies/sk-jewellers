@@ -8,7 +8,6 @@ import { ProductExplorer } from "@/components/ProductExplorer";
 import { HeritageCraftsmanship } from "@/components/HeritageCraftsmanship";
 import { Testimonials } from "@/components/Testimonials";
 import { SpecialMoments } from "@/components/SpecialMoments";
-import { Newsletter } from "@/components/Newsletter";
 import { InstagramCommunity } from "@/components/InstagramCommunity";
 import { Footer } from "@/components/Footer";
 import { QuickViewModal } from "@/components/QuickViewModal";

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ShieldCheck, Phone, Mail, MapPin } from "lucide-react";
 import { SOCIAL_LINKS } from "@/data/jewelleryData";
 
@@ -19,80 +20,28 @@ export const Footer: React.FC<FooterProps> = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#C9A3C4]/20">
           {/* Column 1: Brand & Heritage (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
-            {/* Brand Logo matching Navbar exactly */}
-            <div className="flex items-center gap-3">
-              <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
-                <svg
-                  viewBox="0 0 28 28"
-                  fill="none"
-                  className="w-9 h-9 text-[#E5B842]"
-                >
-                  <polygon
-                    points="7,4 21,4 26,12 14,26 2,12"
-                    fill="#2A1630"
-                    stroke="#E5B842"
-                    strokeWidth="1.5"
-                    strokeLinejoin="round"
-                  />
-                  <line
-                    x1="2"
-                    y1="12"
-                    x2="26"
-                    y2="12"
-                    stroke="#F3C853"
-                    strokeWidth="1.2"
-                  />
-                  <line
-                    x1="7"
-                    y1="4"
-                    x2="14"
-                    y2="12"
-                    stroke="#F3C853"
-                    strokeWidth="1.2"
-                  />
-                  <line
-                    x1="21"
-                    y1="4"
-                    x2="14"
-                    y2="12"
-                    stroke="#F3C853"
-                    strokeWidth="1.2"
-                  />
-                  <line
-                    x1="14"
-                    y1="12"
-                    x2="14"
-                    y2="26"
-                    stroke="#F3C853"
-                    strokeWidth="1.2"
-                  />
-                  <line
-                    x1="8"
-                    y1="12"
-                    x2="14"
-                    y2="26"
-                    stroke="#F3C853"
-                    strokeWidth="1.2"
-                  />
-                  <line
-                    x1="20"
-                    y1="12"
-                    x2="14"
-                    y2="26"
-                    stroke="#F3C853"
-                    strokeWidth="1.2"
-                  />
-                </svg>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-serif text-2xl font-bold tracking-[0.2em] text-white leading-none">
-                  SK
+            {/* Brand Lockup: emblem + name + tagline */}
+            <Link
+              href="/"
+              aria-label="SK Jewellers – Home"
+              className="group inline-flex items-center gap-3 max-w-full"
+            >
+              <Image
+                src="/images/brand/sk-logo-emblem.png"
+                alt=""
+                width={88}
+                height={88}
+                className="w-16 h-16 sm:w-22 sm:h-22 shrink-0 object-contain drop-shadow-[0_4px_12px_rgba(229,184,66,0.25)] transition-transform duration-300 group-hover:scale-105"
+              />
+              <div className="flex flex-col min-w-0">
+                <span className="font-serif text-lg sm:text-[22px] font-bold text-[#F3C853] leading-none whitespace-nowrap">
+                  SK Jewellers
                 </span>
-                <span className="text-[9px] uppercase tracking-[0.28em] text-[#E5B842] font-bold mt-1">
-                  JEWELLERS
+                <span className="mt-1.5 pt-1.5 border-t border-[#C59B27]/30 text-[8px] sm:text-[9px] uppercase tracking-[0.1em] sm:tracking-[0.14em] text-[#D9C4DB] font-medium leading-snug">
+                  Sarju Prasad Kamlesh Chandra
                 </span>
               </div>
-            </div>
+            </Link>
 
             <p className="text-sm text-[#D9C4DB] leading-relaxed max-w-sm font-normal">
               Crafting certified 22K hallmarked gold, 925 sterling silver
@@ -197,9 +146,22 @@ export const Footer: React.FC<FooterProps> = () => {
               Client Concierge
             </h4>
             <ul className="space-y-3 text-sm text-[#EFE3F0]">
-              <li className="flex items-center gap-2.5 text-white font-semibold">
-                <Phone className="w-4 h-4 text-[#E5B842] shrink-0" />
-                <span>+91 98765 XXXXX</span>
+              <li className="flex items-start gap-2.5 text-white font-semibold">
+                <Phone className="w-4 h-4 text-[#E5B842] shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-0.5">
+                  <a
+                    href="tel:+919811409242"
+                    className="hover:text-[#F3C853] transition-colors"
+                  >
+                    +91 98114 09242
+                  </a>
+                  <a
+                    href="tel:+919811400369"
+                    className="hover:text-[#F3C853] transition-colors"
+                  >
+                    +91 98114 00369
+                  </a>
+                </div>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#E5B842] shrink-0" />
@@ -213,8 +175,8 @@ export const Footer: React.FC<FooterProps> = () => {
               <li className="flex items-start gap-2.5 pt-0.5">
                 <MapPin className="w-4 h-4 text-[#E5B842] shrink-0 mt-0.5" />
                 <span className="text-[#D9C4DB] leading-snug">
-                  Flagship Boutiques: Zaveri Bazaar, Mumbai &bull; Connaught
-                  Place, New Delhi
+                  Shop No. 144 A, First Floor, CLEO STREET Market, Near Cleo
+                  County, Sector 121, Noida-201307
                 </span>
               </li>
               <li className="pt-1 text-xs text-[#B596B5] font-medium">

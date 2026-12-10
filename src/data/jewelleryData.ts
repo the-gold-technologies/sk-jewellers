@@ -62,11 +62,10 @@ export interface CategoryInfo {
   purityBadge: string;
 }
 
-// TODO: replace with the store's real WhatsApp number and social handles.
-export const WHATSAPP_NUMBER = "919876500000";
+export const WHATSAPP_NUMBER = "919811409242";
 export const SOCIAL_LINKS = {
-  facebook: "https://facebook.com",
-  instagram: "https://instagram.com",
+  facebook: "https://www.facebook.com/profile.php?id=100089812034830",
+  instagram: "https://www.instagram.com/skjewellersarju?igsh=Ym5sdnI5dGZhNTV0",
   whatsapp: `https://wa.me/${WHATSAPP_NUMBER}`,
 };
 
