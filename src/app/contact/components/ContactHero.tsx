@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Phone, Mail, Clock } from "lucide-react";
+import { Phone, Mail } from "lucide-react";
 import { CONTACT } from "../contactData";
 
 export function ContactHero() {
@@ -48,7 +48,7 @@ export function ContactHero() {
         </div>
 
         {/* Quick contact strip */}
-        <ul className="mt-12 grid w-full grid-cols-1 md:grid-cols-3 gap-px overflow-hidden border border-[#C59B27]/35 bg-[#C59B27]/25 shadow-xs">
+        <ul className="mt-12 grid w-full grid-cols-1 md:grid-cols-2 gap-px overflow-hidden border border-[#C59B27]/35 bg-[#C59B27]/25 shadow-xs">
           <li className="bg-[#FAF5EE]/92 backdrop-blur-sm">
             <a
               href={CONTACT.phoneHref}
@@ -68,12 +68,6 @@ export function ContactHero() {
               <Mail className="h-4 w-4 shrink-0 text-[#9E7518]" />
               <span className="text-sm whitespace-nowrap">{CONTACT.email}</span>
             </a>
-          </li>
-          <li className="bg-[#FAF5EE]/92 backdrop-blur-sm flex items-center justify-center md:justify-start gap-3 px-6 py-4 text-[#1C1814]">
-            <Clock className="h-4 w-4 shrink-0 text-[#9E7518]" />
-            <span className="text-sm sm:whitespace-nowrap">
-              {CONTACT.hours}
-            </span>
           </li>
         </ul>
       </div>

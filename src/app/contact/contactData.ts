@@ -4,8 +4,7 @@ export const CONTACT = {
   phoneHref: "tel:+919811409242",
   secondaryPhoneDisplay: "+91 98114 00369",
   secondaryPhoneHref: "tel:+919811400369",
-  email: "concierge@skjewellers.com",
-  hours: "Mon – Sat · 10:30 AM to 8:00 PM IST",
+  email: "sarjuprasadkamleshchandra@gmail.com",
 };
 
 export const STORE = {

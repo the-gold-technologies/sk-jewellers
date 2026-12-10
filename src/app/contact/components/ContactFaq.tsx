@@ -27,10 +27,6 @@ const FAQS = [
     q: "What payment methods do you accept?",
     a: "We accept UPI, Visa, Mastercard and Net Banking.",
   },
-  {
-    q: "What are your boutique timings?",
-    a: `Our boutique is open ${CONTACT.hours}. For a dedicated consultation, send us an enquiry and we'll set aside time for you.`,
-  },
 ];
 
 export function ContactFaq() {

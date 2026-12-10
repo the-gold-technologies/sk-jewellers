@@ -6,7 +6,6 @@ import {
   Phone,
   Mail,
   MapPin,
-  Clock,
   CheckCircle2,
   ChevronDown,
   Check,
@@ -146,15 +145,6 @@ export function ContactForm() {
                 <p className="text-[#1C1814] leading-relaxed">
                   {STORE.address}
                 </p>
-              </div>
-            </li>
-            <li className="flex gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C59B27]/40 bg-white">
-                <Clock className="h-4 w-4 text-[#9E7518]" />
-              </span>
-              <div>
-                <p className={labelClass + " mb-1"}>Hours</p>
-                <p className="text-[#1C1814]">{CONTACT.hours}</p>
               </div>
             </li>
           </ul>
