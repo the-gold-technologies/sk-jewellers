@@ -19,10 +19,10 @@ import {
   getCategoryName,
   getSubProductsForCategory,
 } from "@/data/jewelleryData";
-import { todayInIndia, type MetalRates } from "@/lib/ratesShared";
+import { isValidRates, todayInIndia, type MetalRates } from "@/lib/ratesShared";
 import { STORE } from "@/app/contact/contactData";
 
-const RATES_REFRESH_MS = 5 * 1000; // live rates: refresh every 5 s
+const RATES_REFRESH_MS = 2 * 1000; // live rates: refresh every 2 s
 const formatINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 const MEGA_COLLECTIONS = [
@@ -241,16 +241,17 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
     };
   }, [mobileMenuOpen]);
 
-  // Fetch rates on load, then every 5 s while the tab is visible
+  // Fetch rates on load, then every 2 s while the tab is visible
   // (paused in background tabs, refreshed as soon as the user returns)
   useEffect(() => {
     let cancelled = false;
     const load = () => {
       if (document.visibilityState !== "visible") return;
       fetch("/api/rates", { cache: "no-store" })
-        .then((r) => (r.ok ? (r.json() as Promise<MetalRates>) : null))
+        .then((r) => (r.ok ? (r.json() as Promise<unknown>) : null))
         .then((data) => {
-          if (!cancelled && data) setRates(data);
+          // Only show data that passes the shape & range check
+          if (!cancelled && isValidRates(data)) setRates(data);
         })
         .catch(() => {});
     };

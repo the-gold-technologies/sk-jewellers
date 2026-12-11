@@ -3,8 +3,10 @@ import {
   isWeekendInIndia,
   noRates,
   todayInIndia,
+  RATE_LIMITS,
   type MetalRates,
 } from "./ratesShared";
+import { fetchTextSafely, inRange } from "./safeFetch";
 
 /**
  * Live rates from SLN Bullion (https://slnbullion.in).
@@ -29,8 +31,9 @@ function readAsk(feed: string, name: string): number | null {
     const cols = line.split("\t").map((c) => c.trim());
     const i = cols.indexOf(name);
     if (i === -1) continue;
-    const ask = Number(cols[i + 2]);
-    return Number.isFinite(ask) && ask > 0 ? ask : null;
+    // strict: plain digits with an optional decimal part, nothing else
+    const raw = cols[i + 2] ?? "";
+    return /^\d+(\.\d+)?$/.test(raw) ? Number(raw) : null;
   }
   return null;
 }
@@ -42,21 +45,23 @@ async function fetchFromSln(): Promise<MetalRates> {
   // Markets are shut on weekends: show a dash rather than Friday's last tick.
   if (isWeekendInIndia(now)) return noRates(date);
 
-  const res = await fetch(SLN_FEED_URL, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; SKJewellersRates/1.0)" },
-    signal: AbortSignal.timeout(8_000),
+  // The feed is ~1 KB; anything over 64 KB is not the feed.
+  const feed = await fetchTextSafely(SLN_FEED_URL, {
+    timeoutMs: 8_000,
+    maxBytes: 64 * 1024,
   });
-  if (!res.ok) throw new Error(`SLN feed responded ${res.status}`);
-  const feed = await res.text();
 
+  const { goldPerGram, silverPerKg } = RATE_LIMITS;
   const gold999Per10g = readAsk(feed, "India Gold");
-  const silverPerKg = readAsk(feed, "India Silver");
-  // Sanity check so a format change can't put nonsense on the site
-  if (!gold999Per10g || gold999Per10g < 10_000 || gold999Per10g > 10_000_000) {
-    throw new Error("SLN feed: India Gold row missing or invalid");
-  }
+  const gold24k = inRange(
+    gold999Per10g === null ? null : Math.round(gold999Per10g / 10),
+    goldPerGram.min,
+    goldPerGram.max,
+  );
+  // No trustworthy gold price: fail, so the route falls back to IBJA.
+  if (gold24k === null) throw new Error("SLN feed: gold rate missing/invalid");
 
-  const gold24k = Math.round(gold999Per10g / 10);
+  const silver = readAsk(feed, "India Silver");
   return {
     date,
     published: true,
@@ -64,17 +69,21 @@ async function fetchFromSln(): Promise<MetalRates> {
     session: "LIVE",
     gold24k,
     gold22k: Math.round(gold24k * 0.916),
-    silverKg: silverPerKg,
+    silverKg: inRange(
+      silver === null ? null : Math.round(silver),
+      silverPerKg.min,
+      silverPerKg.max,
+    ),
   };
 }
 
 /**
- * Cached for 5 seconds on the server, matching the header's 5 s refresh:
- * however many visitors are online, SLN's feed is hit at most ~12 times a
+ * Cached for 2 seconds on the server, matching the header's 2 s refresh:
+ * however many visitors are online, SLN's feed is hit at most ~30 times a
  * minute. Errors are not cached.
  */
 export async function getSlnRates(): Promise<MetalRates> {
   "use cache";
-  cacheLife({ stale: 5, revalidate: 5, expire: 60 });
+  cacheLife({ stale: 2, revalidate: 2, expire: 60 });
   return fetchFromSln();
 }

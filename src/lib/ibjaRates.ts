@@ -3,8 +3,10 @@ import {
   isWeekendInIndia,
   noRates,
   todayInIndia,
+  RATE_LIMITS,
   type MetalRates,
 } from "./ratesShared";
+import { fetchTextSafely, inRange } from "./safeFetch";
 
 /**
  * IBJA (India Bullion and Jewellers Association) benchmark rates.
@@ -25,8 +27,8 @@ const IBJA_URL = "https://ibjarates.com/";
 function readSpan(html: string, id: string): number | null {
   const match = html.match(new RegExp(`id="${id}"[^>]*>\\s*([\\d,.]*)\\s*<`));
   if (!match || !match[1]) return null;
-  const value = Number(match[1].replace(/,/g, ""));
-  return Number.isFinite(value) && value > 0 ? value : null;
+  const raw = match[1].replace(/,/g, "");
+  return /^\d+(\.\d+)?$/.test(raw) ? Number(raw) : null;
 }
 
 async function fetchFromIbjaWebsite(): Promise<MetalRates> {
@@ -37,30 +39,45 @@ async function fetchFromIbjaWebsite(): Promise<MetalRates> {
   // IBJA does not publish on weekends: don't trust whatever the page shows.
   if (isWeekendInIndia(now)) return empty;
 
-  const res = await fetch(IBJA_URL, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; SKJewellersRates/1.0)" },
-    signal: AbortSignal.timeout(10_000),
+  // The page is ~160 KB; cap at 2 MB.
+  const html = await fetchTextSafely(IBJA_URL, {
+    timeoutMs: 10_000,
+    maxBytes: 2 * 1024 * 1024,
   });
-  if (!res.ok) throw new Error(`IBJA responded ${res.status}`);
-  const html = await res.text();
 
   // Today's table only carries values once IBJA has published for the day.
   if (!html.includes('id="TodayRatesTableDataYes"')) return empty;
 
   // Prefer the PM rate once it is out, otherwise the AM rate.
+  const { goldPerGram, silverPerKg } = RATE_LIMITS;
   for (const session of ["PM", "AM"] as const) {
-    const gold999 = readSpan(html, `lblGold999_${session}`); // ₹ per 10 g
-    const gold916 = readSpan(html, `lblGold916_${session}`); // ₹ per 10 g
-    const silver999 = readSpan(html, `lblSilver999_${session}`); // ₹ per kg
-    if (gold999 && gold916) {
+    const per10g = (id: string) => {
+      const v = readSpan(html, id);
+      return v === null ? null : Math.round(v / 10);
+    };
+    const gold24k = inRange(
+      per10g(`lblGold999_${session}`),
+      goldPerGram.min,
+      goldPerGram.max,
+    );
+    const gold22k = inRange(
+      per10g(`lblGold916_${session}`),
+      goldPerGram.min,
+      goldPerGram.max,
+    );
+    if (gold24k !== null && gold22k !== null) {
       return {
         date,
         published: true,
         source: "IBJA",
         session,
-        gold24k: Math.round(gold999 / 10),
-        gold22k: Math.round(gold916 / 10),
-        silverKg: silver999,
+        gold24k,
+        gold22k,
+        silverKg: inRange(
+          readSpan(html, `lblSilver999_${session}`),
+          silverPerKg.min,
+          silverPerKg.max,
+        ),
       };
     }
   }
