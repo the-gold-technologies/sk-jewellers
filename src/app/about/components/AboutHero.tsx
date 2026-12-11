@@ -3,7 +3,7 @@ import { Eyebrow } from "./AboutShared";
 
 const HERO_STATS = [
   { value: "6", label: "Decades of Legacy" },
-  { value: "2", label: "Jewellery Families" },
+  { value: "2", label: "Jeweller Families" },
   { value: "2022", label: "Established" },
 ];
 

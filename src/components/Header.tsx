@@ -19,6 +19,11 @@ import {
   getCategoryName,
   getSubProductsForCategory,
 } from "@/data/jewelleryData";
+import { todayInIndia, type MetalRates } from "@/lib/ratesShared";
+import { STORE } from "@/app/contact/contactData";
+
+const RATES_REFRESH_MS = 5 * 1000; // live rates: refresh every 5 s
+const formatINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 const MEGA_COLLECTIONS = [
   { id: "All", slug: "", label: "All Collections" },
@@ -96,6 +101,75 @@ const MOBILE_NAV_LINKS = [
   { href: "/contact", label: "Store Locator & Contact" },
 ];
 
+/**
+ * Brand lockup: emblem + "SK Jewellers" + "Sarju Prasad Kamlesh Chandra".
+ * - "stacked": emblem above the text, centred (desktop centre column)
+ * - "inline": emblem beside the text (mobile header / mobile menu)
+ * - compact: fold the name away so only the emblem shows (desktop sticky
+ *   header once the page is scrolled)
+ */
+const BrandLockup: React.FC<{
+  variant: "stacked" | "inline";
+  compact?: boolean;
+}> = ({ variant, compact = false }) => {
+  const stacked = variant === "stacked";
+  return (
+    <span
+      className={`group flex ${
+        stacked ? "flex-col items-center text-center" : "items-center gap-2.5"
+      }`}
+    >
+      <Image
+        src="/images/brand/sk-logo-emblem.png"
+        alt=""
+        width={112}
+        height={112}
+        loading="eager"
+        className={`shrink-0 object-contain transition-all duration-300 group-hover:scale-105 ${
+          stacked
+            ? compact
+              ? "w-16 h-16 xl:w-[76px] xl:h-[76px]"
+              : "w-14 h-14 xl:w-16 xl:h-16"
+            : "w-12 h-12 sm:w-14 sm:h-14"
+        }`}
+      />
+      {/* Name + family line. The family line is sized/tracked so it runs the
+          same width as "SK Jewellers", like the brand artwork. Collapses via
+          a 0fr/1fr grid track so the fold animates smoothly. */}
+      <span
+        aria-hidden={compact}
+        className={`grid transition-all duration-300 ease-out ${
+          compact
+            ? "grid-rows-[0fr] opacity-0"
+            : `grid-rows-[1fr] opacity-100 ${stacked ? "mt-1" : ""}`
+        }`}
+      >
+        <span className="flex flex-col items-stretch min-h-0 overflow-hidden pb-0.5">
+          <span
+            className={`whitespace-nowrap font-serif font-bold uppercase tracking-[0.04em] leading-[1.1] pb-[0.28em] -mb-[0.26em] bg-linear-to-b from-[#D4A63A] via-[#B8860B] to-[#8C6411] bg-clip-text text-transparent ${
+              stacked
+                ? "text-[21px] xl:text-[24px] text-center"
+                : "text-[16px] sm:text-[19px]"
+            }`}
+          >
+            SK Jewellers
+          </span>
+          <span
+            className={`mt-1 whitespace-nowrap font-sans font-semibold uppercase text-black leading-none ${
+              stacked
+                ? "text-[8px] xl:text-[9px] tracking-[0.02em] text-center"
+                : "text-[6.5px] sm:text-[7.5px] tracking-[0.01em]"
+            }`}
+          >
+            <span className="text-[1.3em]">S</span>arju Prasad{" "}
+            <span className="text-[1.3em]">K</span>amlesh Chandra
+          </span>
+        </span>
+      </span>
+    </span>
+  );
+};
+
 interface HeaderProps {
   onSelectCategory?: (category: string, subProduct?: string) => void;
 }
@@ -108,6 +182,10 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
   const [collectionsDropdownOpen, setCollectionsDropdownOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  // Live gold/silver rates (null while loading). See src/app/api/rates
+  const [rates, setRates] = useState<MetalRates | null>(null);
+  // Once the page is scrolled, the sticky header shows only the emblem
+  const [scrolled, setScrolled] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<string>("Gold");
   const [hoveredSubProduct, setHoveredSubProduct] = useState<string>("All");
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -162,6 +240,49 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
       window.removeEventListener("keydown", onKey);
     };
   }, [mobileMenuOpen]);
+
+  // Fetch rates on load, then every 5 s while the tab is visible
+  // (paused in background tabs, refreshed as soon as the user returns)
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch("/api/rates", { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<MetalRates>) : null))
+        .then((data) => {
+          if (!cancelled && data) setRates(data);
+        })
+        .catch(() => {});
+    };
+    load();
+    const id = setInterval(load, RATES_REFRESH_MS);
+    document.addEventListener("visibilitychange", load);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", load);
+    };
+  }, []);
+
+  // Track scroll for the compact (emblem-only) sticky logo. Two thresholds
+  // (hysteresis) so the header's own height change can't make it flicker.
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setScrolled((prev) => (prev ? y > 8 : y > 48));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   // Close automatically if the viewport grows to desktop size
   useEffect(() => {
@@ -258,231 +379,260 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
     return PRODUCTS_DATA[0];
   }, [hoveredCategory, hoveredSubProduct]);
 
+  // Utility items: shown in the beige strip on tablets, and inside the
+  // header's top row on desktop (Kalyan-style)
+  // Show prices only if IBJA has published them for today (India time);
+  // otherwise (weekends, holidays, before the AM rate) show a dash.
+  const ratesLive = !!rates && rates.published && rates.date === todayInIndia();
+  const ratesNote = ratesLive
+    ? `${rates?.source} ${rates?.session === "LIVE" ? "live" : rates?.session} rates, ${rates?.date}. Excluding GST & making charges`
+    : "Gold & silver rates are shown on working days only";
+
+  const goldRateInfo = (
+    <div
+      className="inline-flex items-center gap-2 text-[#8C6411] font-semibold whitespace-nowrap"
+      title={ratesNote}
+    >
+      <span
+        className={`w-2 h-2 shrink-0 rounded-full ${
+          ratesLive ? "bg-emerald-600 animate-pulse" : "bg-stone-300"
+        }`}
+      />
+      {rates === null ? (
+        <span className="text-stone-400 font-medium">Loading rates…</span>
+      ) : ratesLive ? (
+        <span>
+          24K {formatINR(rates.gold24k!)}/g
+          <span className="mx-1.5 text-[#C59B27]/60">|</span>
+          22K {formatINR(rates.gold22k!)}/g
+          {rates.silverKg && (
+            <>
+              <span className="mx-1.5 text-[#C59B27]/60">|</span>
+              Silver {formatINR(rates.silverKg)}/kg
+            </>
+          )}
+        </span>
+      ) : (
+        <span>
+          Gold — <span className="mx-1 text-[#C59B27]/60">|</span> Silver —
+        </span>
+      )}
+    </div>
+  );
+
+  const storeAndSocials = (
+    <div className="flex items-center gap-3">
+      <a
+        href={STORE.mapUrl}
+        target="_blank"
+        rel="noreferrer"
+        title={`Open ${STORE.name} in Google Maps`}
+        className="hover:text-[#9A1E2E] transition-colors uppercase tracking-wider flex items-center gap-1"
+      >
+        <MapPin className="w-3 h-3 text-[#9A1E2E]" />
+        <span>Store Locator</span>
+      </a>
+      {/* Signature Kalyan-style Red Circular Social Icons */}
+      <div className="flex items-center gap-1.5 ml-1">
+        {/* Facebook */}
+        <a
+          href={SOCIAL_LINKS.facebook}
+          target="_blank"
+          rel="noreferrer"
+          className="w-5 h-5 rounded-full bg-[#B81D24] hover:bg-[#8F141A] text-white flex items-center justify-center transition-colors shadow-2xs"
+          title="Facebook"
+        >
+          <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
+            <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H7v-3h3V9.5C10 6.57 11.76 5 14.42 5c1.27 0 2.6.23 2.6.23v2.85h-1.46c-1.45 0-1.9.9-1.9 1.83V12h3.2l-.51 3h-2.69v6.8c4.56-.93 8-4.96 8-9.8z" />
+          </svg>
+        </a>
+
+        {/* WhatsApp */}
+        <a
+          href={SOCIAL_LINKS.whatsapp}
+          target="_blank"
+          rel="noreferrer"
+          className="w-5 h-5 rounded-full bg-[#B81D24] hover:bg-[#8F141A] text-white flex items-center justify-center transition-colors shadow-2xs"
+          title="WhatsApp"
+        >
+          <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg>
+        </a>
+
+        {/* Instagram */}
+        <a
+          href={SOCIAL_LINKS.instagram}
+          target="_blank"
+          rel="noreferrer"
+          className="w-5 h-5 rounded-full bg-[#B81D24] hover:bg-[#8F141A] text-white flex items-center justify-center transition-colors shadow-2xs"
+          title="Instagram"
+        >
+          <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  );
+
   return (
     <div className="w-full bg-white border-b border-[#E8DAC2]/80 sticky top-0 z-50">
-      {/* 1. TOP UTILITY BAR (Kalyan Jewellers Reference Style) */}
-      {/* 1. TOP UTILITY BAR (Kalyan Jewellers Reference Style) */}
-      <div className="bg-[#FAF5EE] border-b border-[#E8DAC2]/60 py-2 hidden md:block">
-        <div className="max-w-7xl mx-auto px-6 sm:px-12 flex items-center justify-between text-[11px] font-medium tracking-wide text-stone-600">
-          {/* Left: Only Live Gold Rate Display */}
-          <div className="flex items-center">
-            <div className="inline-flex items-center gap-2 text-[#8C6411] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-              <span>Gold Rates: 22K ₹7,140/g</span>
-            </div>
-          </div>
-
-          {/* Right: Store Locator, Contact & Red Circular Social Media Icons */}
-          <div className="flex items-center gap-3">
-            <a
-              href="#contact-footer"
-              className="hover:text-[#9A1E2E] transition-colors uppercase tracking-wider flex items-center gap-1"
-            >
-              <MapPin className="w-3 h-3 text-[#9A1E2E]" />
-              <span>Store Locator</span>
-            </a>
-            {/* Signature Kalyan-style Red Circular Social Icons */}
-            <div className="flex items-center gap-1.5 ml-1">
-              {/* Facebook */}
-              <a
-                href={SOCIAL_LINKS.facebook}
-                target="_blank"
-                rel="noreferrer"
-                className="w-5 h-5 rounded-full bg-[#B81D24] hover:bg-[#8F141A] text-white flex items-center justify-center transition-colors shadow-2xs"
-                title="Facebook"
-              >
-                <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H7v-3h3V9.5C10 6.57 11.76 5 14.42 5c1.27 0 2.6.23 2.6.23v2.85h-1.46c-1.45 0-1.9.9-1.9 1.83V12h3.2l-.51 3h-2.69v6.8c4.56-.93 8-4.96 8-9.8z" />
-                </svg>
-              </a>
-
-              {/* WhatsApp */}
-              <a
-                href={SOCIAL_LINKS.whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                className="w-5 h-5 rounded-full bg-[#B81D24] hover:bg-[#8F141A] text-white flex items-center justify-center transition-colors shadow-2xs"
-                title="WhatsApp"
-              >
-                <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                </svg>
-              </a>
-
-              {/* Instagram */}
-              <a
-                href={SOCIAL_LINKS.instagram}
-                target="_blank"
-                rel="noreferrer"
-                className="w-5 h-5 rounded-full bg-[#B81D24] hover:bg-[#8F141A] text-white flex items-center justify-center transition-colors shadow-2xs"
-                title="Instagram"
-              >
-                <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-                </svg>
-              </a>
-            </div>
-          </div>
+      {/* 1. TOP UTILITY BAR: mobile & tablet (mobile shows just the gold rate). On desktop these items live inside
+          the header's top row instead (Kalyan Jewellers style). */}
+      <div className="bg-[#FAF5EE] border-b border-[#E8DAC2]/60 py-1.5 sm:py-2 lg:hidden">
+        <div className="max-w-7xl mx-auto px-3 sm:px-12 flex items-center justify-center sm:justify-between text-[10px] min-[380px]:text-[11px] font-medium tracking-wide text-stone-600">
+          {goldRateInfo}
+          <div className="hidden sm:block">{storeAndSocials}</div>
         </div>
       </div>
 
-      {/* 2. MAIN HEADER NAVIGATION BAR (12-Column Grid Layout: 5 cols Left Nav, 2 cols Center Logo, 5 cols Right Nav & Icons) */}
-      <header className="py-2 sm:py-2.5 bg-white/98 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-6 sm:px-12 relative flex lg:grid lg:grid-cols-12 items-center justify-between">
-          {/* LEFT NAVIGATION LINKS (5 cols) */}
-          <nav className="col-span-5 hidden lg:flex items-center gap-7 xl:gap-11 text-xs xl:text-[13px] font-bold text-[#1C1814] tracking-[0.14em] uppercase">
-            <a
-              href="#categories"
-              onClick={(e) => {
-                e.preventDefault();
-                handleCategorySelect("All");
-              }}
-              className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0"
-            >
-              Our Brands
-            </a>
-
-            {/* Shop Online Mega Menu Trigger */}
-            <div
-              className="static"
-              onMouseEnter={handleOpenShopMenu}
-              onMouseLeave={handleCloseShopMenu}
-            >
-              <button
-                type="button"
-                onClick={() => handleCategorySelect("All")}
-                className={`flex items-center gap-1.5 transition-colors py-2 cursor-pointer font-bold uppercase tracking-[0.14em] shrink-0 ${
-                  shopDropdownOpen ? "text-[#9A1E2E]" : "hover:text-[#9A1E2E]"
-                }`}
-              >
-                <span>All Jewellery</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${
-                    shopDropdownOpen ? "rotate-180 text-[#9A1E2E]" : ""
-                  }`}
-                />
-              </button>
+      {/* 2. MAIN HEADER (desktop: two-row sides with the logo spanning both
+          rows in the centre, like Kalyan Jewellers) */}
+      <header className="py-2.5 lg:pt-4 lg:pb-2.5 bg-white/98 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-6 sm:px-12 relative flex lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-6 xl:gap-x-12 items-center justify-between">
+          {/* LEFT: utility row + nav links */}
+          <div
+            className={`hidden lg:flex flex-col self-stretch justify-between py-1 transition-[gap] duration-300 ${scrolled ? "gap-5" : "gap-2"}`}
+          >
+            <div className="flex items-center text-[11px] font-medium tracking-wide">
+              {goldRateInfo}
             </div>
-
-            {/* Collections Mega Menu Trigger */}
-            <div
-              className="static"
-              onMouseEnter={handleOpenCollectionsMenu}
-              onMouseLeave={handleCloseCollectionsMenu}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  if (pathname === "/") {
-                    const el = document.getElementById("categories");
-                    if (el) el.scrollIntoView({ behavior: "smooth" });
-                  } else {
-                    router.push("/#categories");
-                  }
-                  setCollectionsDropdownOpen(false);
+            <nav className="flex items-center gap-5 xl:gap-11 text-[11px] xl:text-[13px] font-bold text-[#1C1814] tracking-[0.1em] xl:tracking-[0.14em] uppercase whitespace-nowrap">
+              <a
+                href="#categories"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleCategorySelect("All");
                 }}
-                className={`flex items-center gap-1.5 transition-colors py-2 cursor-pointer font-bold uppercase tracking-[0.14em] shrink-0 ${
-                  collectionsDropdownOpen
-                    ? "text-[#9A1E2E]"
-                    : "hover:text-[#9A1E2E]"
-                }`}
+                className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0"
               >
-                <span>Collections</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${
-                    collectionsDropdownOpen ? "rotate-180 text-[#9A1E2E]" : ""
-                  }`}
-                />
-              </button>
-            </div>
-          </nav>
+                Our Brands
+              </a>
 
-          {/* CENTER BRAND LOGO (2 cols in 12-col grid, dedicated space) */}
-          <div className="col-span-2 hidden lg:flex justify-center">
+              {/* Shop Online Mega Menu Trigger */}
+              <div
+                className="static"
+                onMouseEnter={handleOpenShopMenu}
+                onMouseLeave={handleCloseShopMenu}
+              >
+                <button
+                  type="button"
+                  onClick={() => handleCategorySelect("All")}
+                  className={`flex items-center gap-1.5 transition-colors py-2 cursor-pointer font-bold uppercase tracking-[0.1em] xl:tracking-[0.14em] shrink-0 ${
+                    shopDropdownOpen ? "text-[#9A1E2E]" : "hover:text-[#9A1E2E]"
+                  }`}
+                >
+                  <span>All Jewellery</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${
+                      shopDropdownOpen ? "rotate-180 text-[#9A1E2E]" : ""
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Collections Mega Menu Trigger */}
+              <div
+                className="static"
+                onMouseEnter={handleOpenCollectionsMenu}
+                onMouseLeave={handleCloseCollectionsMenu}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (pathname === "/") {
+                      const el = document.getElementById("categories");
+                      if (el) el.scrollIntoView({ behavior: "smooth" });
+                    } else {
+                      router.push("/#categories");
+                    }
+                    setCollectionsDropdownOpen(false);
+                  }}
+                  className={`flex items-center gap-1.5 transition-colors py-2 cursor-pointer font-bold uppercase tracking-[0.1em] xl:tracking-[0.14em] shrink-0 ${
+                    collectionsDropdownOpen
+                      ? "text-[#9A1E2E]"
+                      : "hover:text-[#9A1E2E]"
+                  }`}
+                >
+                  <span>Collections</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${
+                      collectionsDropdownOpen ? "rotate-180 text-[#9A1E2E]" : ""
+                    }`}
+                  />
+                </button>
+              </div>
+            </nav>
+          </div>
+
+          {/* CENTER BRAND LOGO: spans both rows of the header */}
+          <div className="hidden lg:flex justify-center">
             <Link
               href="/"
               aria-label="SK Jewellers – Home"
-              className="flex flex-col items-center justify-center group"
+              className="flex justify-center"
             >
-              {/* Brand Emblem: circular SK monogram */}
-              <Image
-                src="/images/brand/sk-logo-emblem.png"
-                alt=""
-                width={72}
-                height={72}
-                loading="eager"
-                className="w-12 h-12 xl:w-13 xl:h-13 object-contain transition-transform duration-300 group-hover:scale-105"
-              />
-              {/* Brand Name: single line beneath emblem */}
-              <span className="mt-1 whitespace-nowrap font-serif text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.28em] text-[#B8860B] leading-none">
-                SK Jewellers
-              </span>
+              <BrandLockup variant="stacked" compact={scrolled} />
             </Link>
           </div>
 
           {/* MOBILE LOGO (Shown only on < lg) */}
           <div className="lg:hidden flex items-center">
-            <Link
-              href="/"
-              aria-label="SK Jewellers – Home"
-              className="flex flex-col items-center"
-            >
-              <Image
-                src="/images/brand/sk-logo-emblem.png"
-                alt=""
-                width={52}
-                height={52}
-                loading="eager"
-                className="w-10 h-10 sm:w-11 sm:h-11 object-contain"
-              />
-              <span className="mt-0.5 whitespace-nowrap font-serif text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.22em] text-[#B8860B] leading-none">
-                SK Jewellers
-              </span>
+            <Link href="/" aria-label="SK Jewellers – Home" className="flex">
+              <BrandLockup variant="inline" />
             </Link>
           </div>
 
-          {/* RIGHT NAVIGATION LINKS (5 cols) & UTILITY ICONS */}
-          <div className="col-span-5 flex items-center justify-end gap-6 xl:gap-10">
-            <nav className="hidden lg:flex items-center gap-7 xl:gap-11 text-xs xl:text-[13px] font-bold text-[#1C1814] tracking-[0.14em] uppercase">
-              <Link
-                href="/about"
-                className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0"
-              >
-                About Us
-              </Link>
+          {/* RIGHT: utility row (desktop) + nav links & icons */}
+          <div
+            className={`flex flex-col lg:self-stretch justify-between lg:py-1 lg:transition-[gap] lg:duration-300 ${scrolled ? "lg:gap-5" : "gap-2"}`}
+          >
+            <div className="hidden lg:flex items-center justify-end text-[11px] font-medium tracking-wide text-stone-600">
+              {storeAndSocials}
+            </div>
+            <div className="flex items-center justify-end gap-4 lg:gap-5 xl:gap-11">
+              <nav className="hidden lg:flex items-center gap-5 xl:gap-11 text-[11px] xl:text-[13px] font-bold text-[#1C1814] tracking-[0.1em] xl:tracking-[0.14em] uppercase whitespace-nowrap">
+                <Link
+                  href="/about"
+                  className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0"
+                >
+                  About Us
+                </Link>
 
-              <Link
-                href="/contact"
-                className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0"
-              >
-                Contact Us
-              </Link>
-            </nav>
+                <Link
+                  href="/contact"
+                  className="hover:text-[#9A1E2E] transition-colors py-2 shrink-0"
+                >
+                  Contact Us
+                </Link>
+              </nav>
 
-            {/* Utility Actions Cluster: Search, Mobile Toggle */}
-            <div className="flex items-center gap-3 sm:gap-4 pl-4 sm:pl-6 border-l border-stone-200 shrink-0">
-              {/* Search Trigger */}
-              <button
-                type="button"
-                onClick={() => setSearchOpen(!searchOpen)}
-                className="p-1.5 text-stone-700 hover:text-[#9A1E2E] transition-colors cursor-pointer"
-                aria-label="Search"
-                title="Search Jewelry"
-              >
-                <Search className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.8]" />
-              </button>
+              {/* Utility Actions Cluster: Search, Mobile Toggle */}
+              <div className="flex items-center gap-3 sm:gap-4 pl-4 sm:pl-6 border-l border-stone-200 shrink-0">
+                {/* Search Trigger */}
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(!searchOpen)}
+                  className="p-1.5 text-stone-700 hover:text-[#9A1E2E] transition-colors cursor-pointer"
+                  aria-label="Search"
+                  title="Search Jewelry"
+                >
+                  <Search className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.8]" />
+                </button>
 
-              {/* Mobile Menu Toggle Button */}
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden p-1.5 text-stone-800 hover:text-[#9A1E2E] cursor-pointer"
-                aria-label="Open menu"
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-menu"
-              >
-                <Menu className="w-6 h-6" />
-              </button>
+                {/* Mobile Menu Toggle Button */}
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="lg:hidden p-1.5 text-stone-800 hover:text-[#9A1E2E] cursor-pointer"
+                  aria-label="Open menu"
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-menu"
+                >
+                  <Menu className="w-6 h-6" />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -717,7 +867,7 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
 
         {/* Quick Search Slideout Bar */}
         {searchOpen && (
-          <div className="max-w-7xl mx-auto px-6 sm:px-12 mt-3 pt-3 border-t border-stone-100 animate-in fade-in duration-150">
+          <div className="relative z-20 max-w-7xl mx-auto px-6 sm:px-12 mt-3 pt-3 border-t border-stone-100 animate-in fade-in duration-150">
             <form
               onSubmit={handleSearchSubmit}
               className="relative flex items-center"
@@ -776,18 +926,9 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
                   href="/"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="SK Jewellers – Home"
-                  className="flex flex-col items-center"
+                  className="flex"
                 >
-                  <Image
-                    src="/images/brand/sk-logo-emblem.png"
-                    alt=""
-                    width={52}
-                    height={52}
-                    className="w-11 h-11 sm:w-12 sm:h-12 object-contain"
-                  />
-                  <span className="mt-0.5 whitespace-nowrap font-serif text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.22em] text-[#B8860B] leading-none">
-                    SK Jewellers
-                  </span>
+                  <BrandLockup variant="inline" />
                 </Link>
                 <button
                   type="button"
@@ -877,7 +1018,10 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-1.5 text-[11px] text-[#8C6411] font-semibold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                    <span>22K Gold ₹7,140/g</span>
+                    <span title={ratesNote}>
+                      22K Gold{" "}
+                      {ratesLive ? `${formatINR(rates!.gold22k!)}/g` : "—"}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <a

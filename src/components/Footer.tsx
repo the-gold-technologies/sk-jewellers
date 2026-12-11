@@ -44,8 +44,8 @@ export const Footer: React.FC<FooterProps> = () => {
             </Link>
 
             <p className="text-sm text-[#D9C4DB] leading-relaxed max-w-sm font-normal">
-              Crafting certified 22K hallmarked gold, 925 sterling silver
-              heirlooms, and consecrated puja silverware since 1984.
+              Curating certified Sterling Silver Jewellery, 22K/18K Hallmarked
+              Gold, Consecrated Puja silverware and Gemstones since 1960.
             </p>
 
             <div className="pt-2 flex items-center gap-2.5 text-xs text-white font-medium">
