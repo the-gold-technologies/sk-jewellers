@@ -20,9 +20,39 @@ import {
   getSubProductsForCategory,
 } from "@/data/jewelleryData";
 import { isValidRates, todayInIndia, type MetalRates } from "@/lib/ratesShared";
+import {
+  parseSlnFeed,
+  SLN_FEED_URL,
+  SLN_MAX_BYTES,
+  SLN_POLL_MS,
+} from "@/lib/slnFeed";
 import { STORE } from "@/app/contact/contactData";
 
-const RATES_REFRESH_MS = 2 * 1000; // live rates: refresh every 2 s
+// When SLN can't be read directly, use our /api/rates for a while instead,
+// polled more gently, then try SLN again.
+const FALLBACK_FOR_MS = 30 * 1000;
+const FALLBACK_POLL_MS = 2 * 1000;
+
+/** Read SLN's feed straight from the browser, exactly like SLN's own page. */
+async function fetchSlnDirect(): Promise<MetalRates> {
+  const res = await fetch(SLN_FEED_URL, {
+    cache: "no-store",
+    redirect: "error",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    signal: AbortSignal.timeout(3_000),
+  });
+  if (!res.ok) throw new Error(`SLN responded ${res.status}`);
+  const text = await res.text();
+  if (text.length > SLN_MAX_BYTES) throw new Error("SLN feed too large");
+  return parseSlnFeed(text);
+}
+
+async function fetchFallback(): Promise<unknown> {
+  const r = await fetch("/api/rates", { cache: "no-store" });
+  return r.ok ? r.json() : null;
+}
+
 const formatINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 const MEGA_COLLECTIONS = [
@@ -241,22 +271,44 @@ export const Header: React.FC<HeaderProps> = ({ onSelectCategory }) => {
     };
   }, [mobileMenuOpen]);
 
-  // Fetch rates on load, then every 2 s while the tab is visible
-  // (paused in background tabs, refreshed as soon as the user returns)
+  // Live rates: read SLN's feed directly every 500 ms (same as SLN's own
+  // page, so no delay vs. their site) while the tab is visible; paused in
+  // background tabs, refreshed as soon as the user returns.
+  // If SLN can't be reached directly, fall back to /api/rates for 30 s.
   useEffect(() => {
     let cancelled = false;
-    const load = () => {
-      if (document.visibilityState !== "visible") return;
-      fetch("/api/rates", { cache: "no-store" })
-        .then((r) => (r.ok ? (r.json() as Promise<unknown>) : null))
-        .then((data) => {
-          // Only show data that passes the shape & range check
-          if (!cancelled && isValidRates(data)) setRates(data);
-        })
-        .catch(() => {});
+    let inFlight = false; // never stack requests on a slow network
+    let fallbackUntil = 0;
+    let lastFallbackAt = 0;
+    const show = (data: unknown) => {
+      // Only show data that passes the shape & range check
+      if (!cancelled && isValidRates(data)) setRates(data);
+    };
+    const load = async () => {
+      if (inFlight || document.visibilityState !== "visible") return;
+      const now = Date.now();
+      const useFallback = now < fallbackUntil;
+      if (useFallback && now - lastFallbackAt < FALLBACK_POLL_MS) return;
+      inFlight = true;
+      try {
+        if (!useFallback) {
+          try {
+            show(await fetchSlnDirect());
+            return;
+          } catch {
+            fallbackUntil = Date.now() + FALLBACK_FOR_MS;
+          }
+        }
+        lastFallbackAt = Date.now();
+        show(await fetchFallback());
+      } catch {
+        // keep showing the last good rates
+      } finally {
+        inFlight = false;
+      }
     };
     load();
-    const id = setInterval(load, RATES_REFRESH_MS);
+    const id = setInterval(load, SLN_POLL_MS);
     document.addEventListener("visibilitychange", load);
     return () => {
       cancelled = true;

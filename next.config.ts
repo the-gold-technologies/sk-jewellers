@@ -13,8 +13,9 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://images.unsplash.com https://plus.unsplash.com",
   "font-src 'self' data:",
-  // rates come from our own /api/rates; dev server needs websockets for HMR
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  // live rates: SLN Bullion's feed (read directly, like SLN's own page), with
+  // our /api/rates as fallback; dev server needs websockets for HMR
+  `connect-src 'self' https://bcast.slnbullion.com${isDev ? " ws: wss:" : ""}`,
   "frame-src https://www.google.com https://maps.google.com",
   "object-src 'none'",
   "base-uri 'self'",

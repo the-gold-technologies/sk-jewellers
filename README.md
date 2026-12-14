@@ -26,13 +26,13 @@
 
 ## Pages & Routes
 
-| Route | Description |
-| --- | --- |
-| `/` | Landing page featuring the hero carousel, category showcase, interactive product explorer, craftsmanship story, testimonials, special moments banners, and Instagram community carousel. |
-| `/[slug]` | Statically generated collection pages for all 9 categories (`/gold`, `/silver`, `/electroplated`, `/utensils`, `/divine-idols`, `/studex-piercing`, `/gemstones`, `/healing-crystals`, `/gold-silver-bullion`). |
-| `/about` | Brand story, family legacy timeline, founder profiles, promise pillars, craftsmanship showcase, and closing CTA. |
-| `/contact` | Boutique hero, interactive enquiry form with custom dropdown, single-open FAQ accordion, and embedded store map. |
-| `/api/rates` | Read-only `GET` endpoint returning cached daily gold & silver rates with safe fallback handling. |
+| Route        | Description                                                                                                                                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`          | Landing page featuring the hero carousel, category showcase, interactive product explorer, craftsmanship story, testimonials, special moments banners, and Instagram community carousel.                        |
+| `/[slug]`    | Statically generated collection pages for all 9 categories (`/gold`, `/silver`, `/electroplated`, `/utensils`, `/divine-idols`, `/studex-piercing`, `/gemstones`, `/healing-crystals`, `/gold-silver-bullion`). |
+| `/about`     | Brand story, family legacy timeline, founder profiles, promise pillars, craftsmanship showcase, and closing CTA.                                                                                                |
+| `/contact`   | Boutique hero, interactive enquiry form with custom dropdown, single-open FAQ accordion, and embedded store map.                                                                                                |
+| `/api/rates` | Read-only `GET` endpoint returning cached daily gold & silver rates with safe fallback handling.                                                                                                                |
 
 ---
 
@@ -131,14 +131,14 @@ npm run start
 
 ## Available Scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Starts the Next.js development server. |
-| `npm run build` | Creates an optimized production build with Turbopack. |
-| `npm run start` | Serves the production build locally. |
-| `npm run lint` | Runs ESLint across the codebase. |
-| `npm run format` | Formats files with Prettier. |
-| `npm run format:check` | Checks formatting without modifying files. |
+| Command                | Description                                           |
+| ---------------------- | ----------------------------------------------------- |
+| `npm run dev`          | Starts the Next.js development server.                |
+| `npm run build`        | Creates an optimized production build with Turbopack. |
+| `npm run start`        | Serves the production build locally.                  |
+| `npm run lint`         | Runs ESLint across the codebase.                      |
+| `npm run format`       | Formats files with Prettier.                          |
+| `npm run format:check` | Checks formatting without modifying files.            |
 
 ---
 
