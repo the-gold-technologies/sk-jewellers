@@ -30,6 +30,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${category.name} | SK Jewellers`,
     description: category.description,
+    alternates: {
+      canonical: `/${category.slug}`,
+    },
+    openGraph: {
+      title: `${category.name} | SK Jewellers`,
+      description: category.description,
+      url: `/${category.slug}`,
+      images: [category.image],
+    },
   };
 }
 

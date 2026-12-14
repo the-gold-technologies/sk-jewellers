@@ -9,7 +9,17 @@ import { ContactFaq } from "./components/ContactFaq";
 export const metadata: Metadata = {
   title: "Contact Us | SK Jewellers",
   description:
-    "Get in touch with SK Jewellers. Send an enquiry, find our boutique in New Delhi, or read answers to common questions.",
+    "Get in touch with SK Jewellers in Sector 121, Noida (CLEO STREET Market). Send an enquiry, find our showroom on the map, or read answers to common questions.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact Us | SK Jewellers",
+    description:
+      "Get in touch with SK Jewellers in Sector 121, Noida (CLEO STREET Market). Send an enquiry, find our showroom on the map, or read answers to common questions.",
+    url: "/contact",
+    images: ["/images/contact-hero-atelier.jpg"],
+  },
 };
 
 export default function ContactPage() {

@@ -12,6 +12,16 @@ export const metadata: Metadata = {
   title: "About Us | SK Jewellers",
   description:
     "Established in 2022, SK Jewellers (Sarju Prasad Kamlesh Chandra) brings together generations of jewellery heritage and a contemporary approach to design.",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "About Us | SK Jewellers",
+    description:
+      "Established in 2022, SK Jewellers (Sarju Prasad Kamlesh Chandra) brings together generations of jewellery heritage and a contemporary approach to design.",
+    url: "/about",
+    images: ["/images/about-trust-craft.jpg"],
+  },
 };
 
 export default function AboutPage() {
